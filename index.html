@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Personal Management · REV2</title>
+  <title>Personal Management · REV7</title>
   <style>
     :root{
       --bg:#0b1220; --text:#e8eefc; --muted:#9fb0d6; --accent:#5dd6ff; --accent2:#a78bfa;
@@ -244,6 +244,7 @@
             </div>
             <div style="height:12px"></div>
             <div class="dayPlanSummary" id="dayPlanSummary"></div>
+            <div class="revRow"><button class="btn small" id="dayChat7">ChatGPT로 하루 짜기</button><div id="links7" class="revRow"></div></div>
             <div class="dayPlanControls">
               <div class="field">
                 <label class="tiny">템플릿 코드 (yymmdd)</label>
@@ -417,7 +418,7 @@
 
   <div class="modalBackdrop" id="memoTagModal"><div class="modal"><div class="modalHeader"><div><div class="modalTitle">메모 태그 관리</div></div><button class="btn small" id="btnCloseMemoTag">닫기</button></div><div class="modalBody"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px"><div style="flex:1 1 220px"><input class="input" id="memoTagName" placeholder="새 태그 이름" /></div><button class="btn primary" id="btnAddMemoTag">추가</button></div><div id="memoTagList" class="prioStack"></div></div><div class="modalFooter"><button class="btn" id="btnMemoTagDone">확인</button></div></div></div>
 
-  <div class="modalBackdrop" id="dayPlanModal"><div class="modal"><div class="modalHeader"><div><div class="modalTitle" id="dayPlanModalTitle">일과 블록</div><div class="panelSub" id="dayPlanModalSub">—</div></div><button class="btn small" id="btnCloseDayPlanModal">닫기</button></div><div class="modalBody"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px"><div style="min-width:180px;flex:0 0 180px"><label class="tiny">구분</label><select class="input" id="dpSide"><option value="plan">계획</option><option value="actual">실제 일정</option></select></div><div style="flex:1 1 260px"><label class="tiny">제목</label><input class="input" id="dpTitle" /></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px"><div style="min-width:180px;flex:1 1 180px"><label class="tiny">시작</label><select class="input" id="dpStart"></select></div><div style="min-width:180px;flex:1 1 180px"><label class="tiny">종료</label><select class="input" id="dpEnd"></select></div></div><div><label class="tiny">메모</label><textarea id="dpNotes" placeholder="블록 클릭 시 상세 팝업에서 확인할 메모"></textarea></div></div><div class="modalFooter"><button class="btn danger" id="btnDeleteDayPlanBlock">삭제</button><button class="btn" id="btnDayPlanModalCancel">취소</button><button class="btn primary" id="btnSaveDayPlanBlock">저장</button></div></div></div>
+  <div class="modalBackdrop" id="dayPlanModal"><div class="modal"><div class="modalHeader"><div><div class="modalTitle" id="dayPlanModalTitle">일과 블록</div><div class="panelSub" id="dayPlanModalSub">—</div></div><button class="btn small" id="btnCloseDayPlanModal">닫기</button></div><div class="modalBody"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px"><div style="min-width:180px;flex:0 0 180px"><label class="tiny">구분</label><select class="input" id="dpSide"><option value="plan">계획</option><option value="actual">실제 일정</option></select></div><div style="flex:1 1 260px"><label class="tiny">제목</label><input class="input" id="dpTitle" /></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px"><div style="min-width:180px;flex:1 1 180px"><label class="tiny">시작</label><select class="input" id="dpStart"></select></div><div style="min-width:180px;flex:1 1 180px"><label class="tiny">종료</label><select class="input" id="dpEnd"></select></div></div><label class="tiny">연결 일정<select class="input" id="dpTask7"></select></label><div><label class="tiny">메모</label><textarea id="dpNotes" placeholder="블록 클릭 시 상세 팝업에서 확인할 메모"></textarea></div></div><div class="modalFooter"><button class="btn danger" id="btnDeleteDayPlanBlock">삭제</button><button class="btn" id="btnDayPlanModalCancel">취소</button><button class="btn primary" id="btnSaveDayPlanBlock">저장</button></div></div></div>
 
   <div class="modalBackdrop" id="catModal"><div class="modal"><div class="modalHeader"><div><div class="modalTitle">키워드(카테고리) 관리</div><div class="panelSub">키워드 순서가 기본 우선순위를 결정합니다. 색은 드롭다운으로 고릅니다.</div></div><button class="btn small" id="btnCloseCat">닫기</button></div><div class="modalBody"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px"><div style="flex:1 1 220px"><input class="input" id="kName" placeholder="새 키워드 이름 (예: 기타)" /></div><div style="min-width:180px"><select class="input" id="kColorName"><option value="blue">파랑</option><option value="purple">보라</option><option value="green">초록</option><option value="red">빨강</option><option value="orange">주황</option><option value="yellow">노랑</option><option value="pink">분홍</option><option value="mint">민트</option><option value="gray">회색</option></select></div><button class="btn primary" id="btnAddKey">추가</button></div><div class="tiny" style="margin-bottom:8px">목록을 드래그해서 순서를 바꾸면 기본 우선순위 순서가 바뀝니다.</div><div id="keyList" class="prioStack"></div></div><div class="modalFooter"><button class="btn" id="btnCatDone">확인</button></div></div></div>
 
@@ -519,22 +520,22 @@ try {
     return normalize(defaultState());
   };
   const cloudDocRef = () => { if(!db || !user) return null; const [col='planner', docId='main'] = String(cloudPath || 'planner/rev2').split('/'); return doc(db, 'users', user.uid, col, docId); };
-  let revCloudQueue=Promise.resolve(),revCloudBlocked=false,revCloudExpected=0,revCloudPending=0,revFormDraft=false;
+  let revCloudQueue=Promise.resolve(),revCloudBlocked=true,revCloudExpected=0,revCloudPending=0,revFormDraft=false;
   const pushCloudState = () => {
     if(!cloudReady||!user||revCloudBlocked)return;
-    const ref=cloudDocRef(),payload=JSON.parse(JSON.stringify(state)),owner=user.uid;
+    const ref=cloudDocRef(),payload=JSON.parse(JSON.stringify(state)),owner=user.uid,epoch=syncEpoch;
     revCloudPending++;
     revCloudQueue=revCloudQueue.then(async()=>{
-      if(revCloudBlocked||user?.uid!==owner){revCloudPending--;return;}
+      if(epoch!==syncEpoch||revCloudBlocked||user?.uid!==owner){revCloudPending--;return;}
       try {
         const token=Date.now()+Math.random();
         await runTransaction(db,async tx=>{
           const snap=await tx.get(ref),current=snap.data()?.updatedAt||0;
           if(current!==revCloudExpected)throw Error('다른 기기에서 변경된 기록이 있습니다. 로컬 JSON을 백업한 뒤 새로고침하고 병합하세요.');
-          tx.set(ref,{state:payload,updatedAt:token},{merge:true});
+          tx.set(ref,{state:payload,updatedAt:token},{mergeFields:['state','updatedAt']});
         });
-        revCloudExpected=token;lastCloudUpdatedAt=token;window.revCloudMessage='클라우드 동기화 완료';revRender();
-      }catch(e){revCloudBlocked=true;window.revCloudMessage='동기화 중지: '+e.message;revRender();}
+        if(epoch===syncEpoch){rememberSync(payload,token);syncStatus('클라우드 동기화 완료');}
+      }catch(e){if(epoch===syncEpoch){revCloudBlocked=true;syncStatus('로컬 저장 · 동기화 대기: '+e.message);}}
       finally{revCloudPending--;}
     });
   };
@@ -606,7 +607,7 @@ try {
   const uid = () => 't_' + Math.random().toString(16).slice(2) + '_' + Date.now().toString(16);
   const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const toast = msg => { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastEl._t); toastEl._t=setTimeout(()=>toastEl.classList.remove('show'),1600); };
-  const dueTs = t => { const time = t.dueTime || '23:59'; const [y,m,d] = t.dueDate.split('-').map(Number); const [hh,mm] = time.split(':').map(Number); return +new Date(y,m-1,d,hh,mm,0,0); };
+  const dueTs = t => { if(!t.dueDate)return Infinity; const time = t.dueTime || '23:59'; const [y,m,d] = t.dueDate.split('-').map(Number); const [hh,mm] = time.split(':').map(Number); return +new Date(y,m-1,d,hh,mm,0,0); };
   const resolvedStatus = t => { if(t?.resultStatus === 'success' || t?.resultStatus === 'late') return t.resultStatus; return Date.now() > dueTs(t) ? 'late' : 'pending'; };
   const statusLabel = t => ({pending:'미정', success:'이행 완료', late:'늦음'})[resolvedStatus(t)] || '미정';
   const statusTone = t => resolvedStatus(t)==='success' ? 'rgba(88,226,138,.45)' : resolvedStatus(t)==='late' ? 'rgba(255,93,125,.45)' : 'rgba(255,255,255,.18)';
@@ -644,7 +645,7 @@ try {
     return items.length % DAY_PLAN_COLORS.length;
   };
   const makeDayPlanBlock = (side, title, startMin, endMin, notes='', colorKey=null) => ({ id:uid().replace('t_','dp_'), side, title, startMin, endMin, notes, colorKey: colorKey ?? 0 });
-  const cloneDayPlanBlocks = (items, side) => items.map((item, idx) => makeDayPlanBlock(side, item.title, item.startMin, item.endMin, item.notes || '', item.colorKey ?? idx));
+  const cloneDayPlanBlocks = (items, side) => items.map((item, idx) => ({taskId:item.taskId||null,...makeDayPlanBlock(side, item.title, item.startMin, item.endMin, item.notes || '', item.colorKey ?? idx)}));
   const defaultDayPlanTemplate = () => ({
     startMinute: DAY_PLAN_DEFAULT_START,
     endMinute: DAY_PLAN_DEFAULT_END,
@@ -989,7 +990,7 @@ try {
     renderDayPlanTimeLabels();
     renderDayPlanLane('plan', '#dayPlanLane');
     renderDayPlanLane('actual', '#dayActualLane');
-    r2Sync();
+    dayTools7();r2Sync();
   };
   const closeDayPlanModal = () => { activeDayPlanBlockId = null; hide($('#dayPlanModal')); };
   const fillDayPlanOptions = () => {
@@ -1013,9 +1014,23 @@ try {
     $('#dayPlanModalSub').textContent = dayPlanDateLabel(state.ui.dayPlanDate);
     $('#dpSide').value = item?.side || side;
     $('#dpTitle').value = item?.title || '';
+    $('#dpTask7').innerHTML='<option value="">연결 없음</option>'+Object.values(state.tasks).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+' · '+esc(t.dueDate||'미정')+'</option>').join('');
+    $('#dpTask7').value=item?.taskId||'';
     $('#dpStart').value = String(item?.startMin ?? model.startMinute);
     $('#dpEnd').value = String(item?.endMin ?? Math.min(model.endMinute,model.startMinute+60));
     $('#dpNotes').value = item?.notes || '';
+    let split=$('#split7');
+    if(!split){
+      split=document.createElement('label');split.id='split7';split.className='tiny';
+      split.innerHTML='저장할 때 블록 나누기<select class="input" id="cut7"></select>';
+      $('#dpNotes').parentElement.after(split);
+    }
+    const cuts=()=>{
+      const options=[...$('#dpStart').options].filter(o=>+o.value>+$('#dpStart').value&&+o.value<+$('#dpEnd').value);
+      split.hidden=!options.length;
+      $('#cut7').replaceChildren(new Option('나누지 않음',''),...options.map(o=>new Option(clock7(+o.value),o.value)));
+    };
+    $('#dpStart').onchange=$('#dpEnd').onchange=cuts;cuts();
     $('#btnDeleteDayPlanBlock').style.display = blockId ? '' : 'none';
     show($('#dayPlanModal'));
   };
@@ -1031,14 +1046,20 @@ try {
     const target = activeDayPlanBlockId ? all.find(x => x.id === activeDayPlanBlockId) : null;
     if(target){
       const prevSide = target.side;
-      Object.assign(target, { side, title, startMin, endMin, notes:$('#dpNotes').value });
+      Object.assign(target, { side, taskId:$('#dpTask7').value, title, startMin, endMin, notes:$('#dpNotes').value });
       if(prevSide !== side){
         model[prevSide] = model[prevSide].filter(x => x.id !== target.id);
         model[side].push(target);
       }
     } else {
       const colorKey = nextDayPlanColorKey([...model.plan, ...model.actual]);
-      model[side].push({ id:uid().replace('t_','dp_'), side, title, startMin, endMin, notes:$('#dpNotes').value, colorKey });
+      model[side].push({ id:uid().replace('t_','dp_'), side, taskId:$('#dpTask7').value, title, startMin, endMin, notes:$('#dpNotes').value, colorKey });
+    }
+    const cut=Number($('#cut7').value);
+    if(cut>startMin&&cut<endMin){
+      const saved=target||model[side].at(-1);
+      model[side].push({...saved,id:uid(),startMin:cut});
+      saved.endMin=cut;
     }
     toast('일과 블록 저장됨');
     save();
@@ -1703,35 +1724,74 @@ try {
   const closeCloud = () => hide($('#cloudModal'));
   const openLogin = () => { if(!cloudReady){ alert('먼저 클라우드 설정에서 firebaseConfig를 저장하세요.'); return; } show($('#loginModal')); };
   const closeLogin = () => hide($('#loginModal'));
-  const attachCloudSnapshot=()=> {
-    if(cloudUnsub)cloudUnsub();const ref=cloudDocRef();if(!ref)return;
-    cloudUnsub=onSnapshot(ref,snap=>{
-      const remote=snap.data();if(!remote?.state||remote.updatedAt===lastCloudUpdatedAt||snap.metadata.hasPendingWrites)return;
-      if(!revCloudPending&&!revCloudBlocked&&!revDirty&&!revFormDraft&&!document.querySelector('dialog[open]')){
-        const selectedDate=state.ui.dayPlanDate;
-        state=normalize(remote.state);revDefaults();state.ui.dayPlanDate=selectedDate;
-        revCloudExpected=remote.updatedAt;lastCloudUpdatedAt=remote.updatedAt;saveLocal();
-        window.revCloudMessage='다른 기기 기록 반영됨';render();
-      }else{window.revCloudMessage='다른 기기 변경 감지 · 현재 작성 내용 보호 중';revRender();}
-    },e=>{window.revCloudMessage='동기화 오류: '+e.message;revRender();});
-  };
+  const syncKey=()=>STORAGE_KEY+'.sync.'+JSON.stringify([firebaseApp.options.projectId,user.uid,cloudPath]);
+  function syncContent(value){
+    const {ui,meta,recordFilters,...data}=JSON.parse(JSON.stringify(value));
+    // Opening the timeline generates a fresh template with random IDs.
+    const shape=day=>JSON.stringify(day.plan.map(({title,startMin,endMin,notes,colorKey})=>[title,startMin,endMin,notes,colorKey]));
+    const template=defaultDayPlanTemplate();
+    for(const [date,d] of Object.entries(data.dayPlans||{})){
+      if(!d.plan.some(b=>b.taskId)&&!d.actual?.length&&!d.journal&&d.startMinute===template.startMinute&&d.endMinute===template.endMinute&&shape(d)===shape(template))delete data.dayPlans[date];
+    }
+    data.plans||={};data.taskLogs||={};data.settings||={};
+    data.settings.rev2Layout||={calendar:60,left:23,right:23};
+    return JSON.stringify(data,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(key=>[key,v[key]])):v);
+  }
+  function rememberSync(value,token){
+    localStorage.setItem(syncKey(),JSON.stringify({token,content:syncContent(value)}));
+    revCloudExpected=lastCloudUpdatedAt=token;
+  }
+  let syncEpoch=0,syncConflict=null;
+  function syncStatus(message){
+    window.revCloudMessage=message;
+    $('#syncReview').hidden=!syncConflict;
+    $('#syncNotice').hidden=!syncConflict;
+    revRender();
+  }
+  function useRemote(remote){
+    const next=normalize(revClone(remote.state)),previous=state;
+    localStorage.setItem(STORAGE_KEY+'.beforeCloud',JSON.stringify(state));
+    try{
+      state=next;revDefaults();state.ui.dayPlanDate=previous.ui.dayPlanDate||revToday();saveLocal();render();
+      rememberSync(state,remote.updatedAt||0);
+    }catch(e){state=previous;saveLocal();render();throw e;}
+    revCloudBlocked=false;syncConflict=null;syncStatus('클라우드 기록 반영됨');
+  }
+  function reconcile(remote){
+    const token=remote?.updatedAt||0,base=JSON.parse(localStorage.getItem(syncKey())||'null');
+    const local=syncContent(state),cloud=remote?.state?syncContent(normalize(revClone(remote.state))):null;
+    const busy=revDirty||revFormDraft||document.querySelector('dialog[open]');
+    if(local===cloud){
+      rememberSync(state,token);revCloudBlocked=false;syncConflict=null;syncStatus('동기화 완료');return;
+    }
+    if(cloud&&!busy&&(local===base?.content||(!base&&local===syncContent(defaultState())))){
+      useRemote(remote);return;
+    }
+    if((base&&cloud===base.content)||(!cloud&&!base&&!remote)){
+      revCloudExpected=lastCloudUpdatedAt=token;revCloudBlocked=false;syncConflict=null;pushCloudState();return;
+    }
+    revCloudBlocked=true;syncConflict={remote,token};syncStatus('로컬 기록 유지 · 동기화 검토 필요');
+  }
   const bindAuth=()=>{
     if(!auth)return;
-    onAuthStateChanged(auth,async u=>{
-      if(cloudUnsub){cloudUnsub();cloudUnsub=null;}
-      user=u||null;updateAuthUI();revCloudBlocked=false;revCloudExpected=0;
-      if(!user){if(cloudUnsub){cloudUnsub();cloudUnsub=null;}window.revCloudMessage='로컬 저장';revRender();return;}
-      try {
-        const snap=await getDoc(cloudDocRef()),remote=snap.data();
-        revCloudExpected=remote?.updatedAt||0;lastCloudUpdatedAt=revCloudExpected;
-        if(remote?.state){
-          if(confirm('클라우드 REV2 기록을 불러올까요? 현재 로컬 기록은 별도 복구 백업으로 보존합니다. 취소하면 클라우드 쓰기를 중지합니다.')){
-            localStorage.setItem('calendarApp.REV2.beforeCloud',JSON.stringify(state));
-            state=normalize(remote.state);revDefaults();state.ui.dayPlanDate=revToday();saveLocal();render();
-          }else{revCloudBlocked=true;window.revCloudMessage='로컬 유지 · 클라우드 쓰기 중지';revRender();}
-        }else pushCloudState();
-        attachCloudSnapshot();
-      }catch(e){revCloudBlocked=true;window.revCloudMessage='클라우드 읽기 실패: '+e.message;revRender();}
+    onAuthStateChanged(auth,u=>{
+      const epoch=++syncEpoch;
+      cloudUnsub?.();cloudUnsub=null;user=u||null;updateAuthUI();revCloudBlocked=true;syncConflict=null;
+      if(!user){syncStatus('로컬 저장');return;}
+      syncStatus('클라우드 확인 중');
+      const fail=e=>{if(epoch===syncEpoch){revCloudBlocked=true;syncStatus('동기화 대기: '+e.message);}};
+      let first=true;
+      cloudUnsub=onSnapshot(cloudDocRef(),{includeMetadataChanges:true},snap=>{
+        if(epoch!==syncEpoch||snap.metadata.hasPendingWrites)return;
+        if(snap.metadata.fromCache){first=true;revCloudBlocked=true;syncStatus('로컬 저장 · 연결 대기');return;}
+        const remote=snap.data();
+        if(!first&&remote?.updatedAt===lastCloudUpdatedAt&&!revCloudBlocked)return;
+        const reconnect=first;
+        first=false;
+        revCloudQueue=revCloudQueue.then(()=>{
+          if(epoch===syncEpoch&&(reconnect||!remote?.updatedAt||remote.updatedAt!==lastCloudUpdatedAt||revCloudBlocked))reconcile(remote);
+        }).catch(fail);
+      },fail);
     });
   };
   $('#btnCloudSetup').onclick = openCloud;
@@ -1786,6 +1846,7 @@ const revDefaults = () => {
   state.plans ||= {};
   state.taskLogs ||= {};
   state.settings ||= {};
+  state.settings.rev2Layout ||= {calendar:60,left:23,right:23};
   state.meta ||= {};
   state.meta.schemaVersion = 1;
 };
@@ -1795,23 +1856,75 @@ let revPlan=null, revDirty=false, revSelectedMemos=new Set(), revTouch=null;
 const revMatrices={priority:{name:'업무 우선순위',x:'긴급도',y:'중요도',names:['일정 확보','먼저 처리','줄이기','위임 검토'],details:['중요 · 비긴급','중요 · 긴급','비중요 · 비긴급','비중요 · 긴급'],rank:[1,0,3,2]},alternative:{name:'대안 선택',x:'비용',y:'효과',names:['우선 실행','투자 검토','소폭 개선','제외 검토'],details:['높은 효과 · 낮은 비용','높은 효과 · 높은 비용','낮은 효과 · 낮은 비용','낮은 효과 · 높은 비용'],rank:[0,1,2,3]}};
 const revTask = id => state.tasks[id];
 const revCategory = t => kwById(t.keywordId)?.name || '미분류';
-const revStatus = t => revDone(t)?'완료':t.dueDate<revToday()?'미완료 · 기한 지남':'미완료';
+const revStatus=t=>revDone(t)?'완료':(t.progress==='doing'?'진행 중':t.progress==='hold'?'보류':'미시작')+(!t.dueDate?' · 날짜 미정':t.dueDate<revToday()?' · 기한 지남':'');
 const revDownload = (name,text,type='application/json') => { const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000); };
-const revStore = () => { revDefaults(); revFormDraft=false; save(); };
+// Flat names stay compatible with REV5. Future tree editors can link IDs within each collection.
+function prepareCategories(s){
+  for(const list of [s.keywords,s.memoTags]){
+    for(const item of list)item.parentId??=null;
+  }
+  const names=new Set([...(s.settings.memoCategories||[]),...Object.values(s.memos).map(m=>m.category).filter(Boolean)]);
+  const prior=new Map((s.settings.memoNodes||[]).map(n=>[n.name,n]));
+  const nodes=Array.from(names,name=>prior.get(name)||{id:uid(),name,parentId:null});
+  const byName=new Map(nodes.map(n=>[n.name,n.id]));
+  s.settings.memoNodes=nodes;
+  for(const m of Object.values(s.memos)){
+    if(m.category)m.categoryId=byName.get(m.category);
+    else delete m.categoryId;
+  }
+  for(const list of [s.keywords,s.memoTags,nodes]){
+    const ids=new Set(list.map(item=>item.id));
+    for(const item of list)if(!ids.has(item.parentId)||item.parentId===item.id)item.parentId=null;
+  }
+}
+const revStore = () => { revDefaults(); prepareCategories(state); revFormDraft=false; save(); };
 const revOpen = (title,html,wide=false) => {
+  clearFloat5();
   const d=$('#revDialog');d.classList.toggle('wide',wide);$('#revDialogTitle').textContent=title;$('#revDialogBody').innerHTML=html;if(!d.open)d.showModal();return d;
 };
 const revClose = () => $('#revDialog').close();
 const revOptions = (selected='',all=false) => `${all?'<option value="">전체 분류</option>':''}${state.keywords.map(k=>`<option value="${esc(k.id)}" ${k.id===selected?'selected':''}>${esc(k.name)}</option>`).join('')}`;
 const revDateOK = d => /^\d{4}-\d{2}-\d{2}$/.test(d||'') && toISO(dateFromIso(d))===d;
-const revSortPlan = p => {
-  const rank=(id,key)=> {const q=p.judgments[id]?.[key];return q==null?null:revMatrices[key].rank[q];};
-  return [...p.ids].sort((a,b)=>{
-    const ap=rank(a,'priority'),bp=rank(b,'priority'),aa=rank(a,'alternative'),ba=rank(b,'alternative');
-    return ((ap??aa??4)-(bp??ba??4))||((aa??4)-(ba??4))||String(revTask(a)?.dueDate||'9999').localeCompare(String(revTask(b)?.dueDate||'9999'))||a.localeCompare(b);
-  });
+// The two proposals share IDs, never scores. Manual order remains the authority.
+const revSortPlan = (p,key=p.orderBasis==='alternative'?'alternative':'priority') => {
+  const rank=id=>revMatrices[key].rank[p.judgments[id]?.[key]]??4;
+  const due=id=>revTask(id)?.dueDate||'9999-12-31';
+  return [...p.ids].sort((a,b)=>rank(a)-rank(b)||due(a).localeCompare(due(b))||a.localeCompare(b));
 };
-const revNewPlan=()=>({id:uid(),name:'',start:revToday(),end:toISO(new Date(new Date().getFullYear(),new Date().getMonth()+1,0)),category:'',ids:[],judgments:{},order:[],manual:false,confirmed:false,createdAt:new Date().toISOString()});
+function compareOrders(){
+  const keys=['priority','alternative'];
+  const lists=keys.map(k=>revSortPlan(revPlan,k));
+  const head=keys.map((k,i)=>{
+    const n=lists[i].filter(id=>revPlan.judgments[id]?.[k]!=null).length;
+    return '<div class="basis6 '+k+'"><b>'+revMatrices[k].name+'</b><span>'+n+' / '+lists[i].length+'</span><button class="btn" data-basis="'+k+'" '+(n?'':'disabled')+'>이 순서 적용</button></div>';
+  });
+  const cells=lists[0].flatMap((_,row)=>keys.map((k,i)=>{
+    const id=lists[i][row],task=revTask(id),label=revJudgment(id,k);
+    const cls=(revPlan.judgments[id]?.[k]==null?'waiting6':k)+(id===revSelected?' marked6':'');
+    return '<button class="proposal6 '+cls+'" data-proposal="'+esc(id)+'" '+(task?'':'disabled')+'><span>'+(row+1)+'</span><div>'+esc(task?.title||'삭제된 업무')+'<small>'+esc(label)+'</small></div></button>';
+  }));
+  $('#compare6').innerHTML=head.concat(cells).join('');
+  $$('[data-proposal]').forEach(b=>b.onclick=()=>planInfo(b.dataset.proposal));
+  $$('[data-basis]').forEach(b=>b.onclick=()=>{
+    const key=b.dataset.basis;
+    if((revPlan.manual||revPlan.confirmed||!revPlan.orderBasis)&&!confirm('현재 최종 순서를 '+revMatrices[key].name+' 기준으로 바꿀까요?'))return;
+    revPlan.confirmed=false;revPlan.manual=false;revPlan.orderBasis=key;revPlanChanged();
+    $('#final6').open=true;
+  });
+}
+function assignment6(j){
+  return ['priority','alternative'].map((k,i)=>{
+    const done=j[k]!=null;
+    return '<span class="flag6 '+(done?k:'waiting6')+'" title="'+revMatrices[k].name+' · '+(done?esc(revMatrices[k].names[j[k]]):'미분류')+'">'+(done?'✓ ':'')+(i?'대안':'우선')+'</span>';
+  }).join('');
+}
+
+
+
+
+
+
+const revNewPlan=()=>({id:uid(),name:'',start:revToday(),end:toISO(new Date(new Date().getFullYear(),new Date().getMonth()+1,0)),category:'',ids:[],judgments:{},order:[],orderBasis:'priority',manual:false,confirmed:false,createdAt:new Date().toISOString()});
 revPlan=revNewPlan();
 const revCss=document.createElement('style');
 revCss.textContent=`
@@ -1840,13 +1953,39 @@ revCss.textContent=`
 `;
 document.head.append(revCss);
 const revRoot=document.createElement('div');revRoot.id='revApp';
-revRoot.innerHTML=`<header class="revHeader"><div class="revBrand">Personal Management <small>REV2</small></div><nav class="revNav" aria-label="주 메뉴">${['Calendar','Planning','Memo','Settings'].map(t=>`<button data-rev-tab="${t}">${t}</button>`).join('')}</nav></header><main>
+revRoot.innerHTML=`<header class="revHeader"><div class="revBrand">Personal Management <small>REV7</small></div><nav class="revNav" aria-label="주 메뉴">${['Calendar','Planning','Memo','Settings'].map(t=>`<button data-rev-tab="${t}">${t}</button>`).join('')}</nav></header><main>
 <section id="revCalendarPage"><div class="revHeading"><h1>Calendar</h1><div class="revRow"><button class="btn" id="revStats">기록 · 통계</button><button class="btn primary" id="revNewTask">+ 일정 등록</button></div></div>
-<div class="revToolbar"><button class="btn" id="revPrev" aria-label="이전 달">‹</button><strong id="revMonthTitle"></strong><button class="btn" id="revNext" aria-label="다음 달">›</button><button class="btn" id="revToday">오늘</button><select class="input revPush" id="revCalCategory" aria-label="일정 분류"></select><input class="input" id="revCalSearch" placeholder="일정 검색" aria-label="일정 검색"></div>
-<div class="revCalendarLayout"><div class="revPanel"><h2>월간 일정</h2><div class="revWeek">${['일','월','화','수','목','금','토'].map(x=>`<div>${x}</div>`).join('')}</div><div class="revCalendar" id="revCalendarGrid"></div></div><div class="revSide"><div class="revPanel"><h2 id="revTaskFormTitle">일정 등록</h2><form id="revTaskForm" class="revForm"><label>일정명<input class="input" id="rTitle" required></label><label>마감일<input class="input" id="rDue" type="date" required></label><label>분류<select class="input" id="rCategory"></select></label><details id="rDetails"><summary>추가 설정</summary><div class="revForm"><label>유형<select class="input" id="rType"><option value="one-time">한 번 할 일 / 계속할 일</option><option value="weekly-calendar">매주 반복</option><option value="daily">매일 반복</option><option value="monthly-weekday">매달 특정 요일</option></select></label><div id="rRepeat" hidden><label>반복 시작<input class="input" id="rStart" type="date"></label><label>반복 종료 (포함)<input class="input" id="rEnd" type="date"></label><div class="revRow" id="rWeekdays">${['일','월','화','수','목','금','토'].map((x,i)=>`<label><input type="checkbox" value="${i}">${x}</label>`).join('')}</div><div id="rMonthly" class="revRow"><select class="input" id="rOrdinal">${['첫째','둘째','셋째','넷째','마지막'].map((x,i)=>`<option value="${i+1}">${x}</option>`).join('')}</select><select class="input" id="rMonthlyDay">${['일','월','화','수','목','금','토'].map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></div></div><label>시간<input class="input" type="time" id="rTime"></label><label>설명<textarea id="rDescription"></textarea></label><label>메모<textarea id="rNotes"></textarea></label><label>앱 내 알림 강조<select class="input" id="rAlert"><option value="0">끔</option><option value="1">켬</option></select></label><label>며칠 전부터<input class="input" type="number" min="0" max="60" id="rLead" value="0"></label><p class="revMuted">휴대폰 푸시 알림은 제공하지 않습니다.</p></div></details><div class="revRow"><button class="btn primary">일정 저장</button><button class="btn" type="button" id="rCancel">새로 작성</button></div></form></div><div class="revPanel"><h2 id="revDayTitle"></h2><div class="revRow"><button class="btn primary" id="revDaily">하루 계획 / 실제</button><button class="btn" id="revJournal">회고</button></div><div id="revDayList"></div><form class="revRow" id="revQuickLog"><input class="input" id="revQuickText" placeholder="오늘의 실행 기록 한 줄" required><button class="btn">기록</button></form><div id="revDayLogs"></div></div></div></div></section>
-<section id="revPlanningPage" hidden><div class="revHeading"><h1>Planning</h1><div class="revRow"><button class="btn" id="pNew">새 계획</button><button class="btn" id="pLoadSaved">저장된 계획</button></div></div><div class="revToolbar"><input class="input" id="pName" placeholder="계획명" aria-label="계획명"><input class="input" type="date" id="pStart" aria-label="검토 시작일">~<input class="input" type="date" id="pEnd" aria-label="검토 종료일"><select class="input" id="pCategory" aria-label="계획 분류"></select><button class="btn primary" id="pLoad">업무 불러오기</button><button class="btn" id="pSave">계획 저장</button></div><div class="revRow" style="margin:12px 0"><button class="btn small" data-period="week">이번 주</button><button class="btn small" data-period="month">이번 달</button><button class="btn small" data-period="quarter">향후 3개월</button><label class="revMuted"><input type="checkbox" id="pOverdue">기한 지난 미완료 포함</label><span class="revMuted" id="pStatus"></span></div><div class="revPlanLayout"><div class="revPanel"><h2>업무 목록</h2><div id="pTasks" class="revCards"></div></div><div class="revPanel"><h2>판단 매트릭스</h2><div class="revRow"><button class="btn" data-matrix="priority">업무 우선순위</button><button class="btn" data-matrix="alternative">대안 선택</button></div><div class="revAxis" id="pY"></div><div class="revMatrix" id="pMatrix"></div><div class="revAxis" id="pX"></div><button class="btn small" id="pUnclassify" style="margin-top:12px">선택 카드 판단 해제</button></div><div class="revPanel"><h2>최종 실행 순서</h2><div id="pOrder" class="revCards"></div><div class="revForm" style="margin-top:12px"><button class="btn" id="pReapply">판단 기준 재반영</button><button class="btn primary" id="pConfirm">실행 순서 확정 · 저장</button></div></div></div></section>
-<section id="revMemoPage" hidden><div class="revHeading"><h1>Memo</h1></div><div class="revMemoLayout"><div class="revPanel"><h2 id="mHeading">새 메모</h2><form class="revForm" id="mForm"><label>제목 · 선택<input class="input" id="mTitle"></label><label>내용 · 필수<textarea id="mBody" style="min-height:200px" required placeholder="생각이나 경험을 기록하세요"></textarea></label><label>출처 또는 URL · 선택<input class="input" id="mSource"></label><label>분류 · 선택<input class="input" id="mCategory" list="mCategories"></label><datalist id="mCategories"></datalist><div><span class="revMuted">태그 · 선택</span><div id="mTags" class="revRow"></div></div><div class="revRow"><button class="btn primary">메모 저장</button><button class="btn" type="button" id="mReset">새로 작성</button><button class="btn danger" type="button" id="mDelete" hidden>삭제</button></div></form></div><div class="revPanel"><h2>기록 목록</h2><div class="revToolbar"><input class="input" id="mSearch" placeholder="메모 검색"><input class="input" type="date" id="mDate" aria-label="메모 작성일"><select class="input" id="mFilterCategory" aria-label="메모 분류"></select><select class="input" id="mStatus" aria-label="처리 상태"><option value="">전체 상태</option><option value="raw">미처리</option><option value="exported">내보내기 완료</option><option value="organized">지식 정리 완료</option></select></div><div class="revRow"><button class="btn" id="mSelectAll">검색 결과 전체 선택</button><button class="btn" id="mSelectRaw">미처리 선택</button><button class="btn" id="mClear">선택 해제</button><span id="mCount" class="revMuted"></span></div><div class="revTableWrap"><table class="revTable"><thead><tr><th>선택</th><th>제목</th><th>작성일</th><th>상태</th></tr></thead><tbody id="mList"></tbody></table></div><div class="revRow" style="margin-top:20px"><button class="btn primary" id="mMarkdown">Markdown 다운로드</button><button class="btn" id="mCopy">Markdown 복사</button><button class="btn" id="mJson">JSON 내보내기</button><select class="input" id="mBulkStatus" style="width:auto"><option value="raw">미처리</option><option value="exported">내보내기 완료</option><option value="organized">지식 정리 완료</option></select><button class="btn" id="mApplyStatus">상태 적용</button></div></div></div></section>
-<section id="revSettingsPage" hidden><div class="revHeading"><h1>Settings</h1></div><div class="revSettings"><div class="revPanel" id="revAccount"><h2>계정 및 Firebase</h2><p class="revMuted" id="revSyncStatus">오프라인 · 로컬 저장</p><div id="revAccountButtons"></div><p class="revMuted">REV2은 이전 버전과 별도 저장 공간을 사용합니다.</p><button class="btn" id="revLoadOldCloud">이전 클라우드 기록 가져오기</button></div><div class="revPanel"><h2>분류 및 태그</h2><div class="revRow"><button class="btn" id="revCategories">일정 분류 관리</button><button class="btn" id="revTags">메모 태그 관리</button></div><p class="revMuted">메모 분류는 작성할 때 자유롭게 입력할 수 있습니다.</p></div><div class="revPanel"><h2>화면 설정</h2><label class="revForm">테마<select class="input" id="revTheme"><option value="dark">다크</option><option value="light">라이트</option></select></label></div><div class="revPanel"><h2>백업 및 복원</h2><div class="revForm"><button class="btn primary" id="revBackup">전체 JSON 백업</button><label class="btn">JSON 가져오기<input type="file" id="revImport" accept="application/json" hidden></label><button class="btn" id="revLegacyLocal">이전 버전 로컬 기록 가져오기</button><button class="btn" id="revLegacyRecords">이전 루틴 · 작업 기록 확인 / 전환</button></div><p class="revMuted" id="revSaved"></p></div></div></section>
+<div class="revToolbar"><button class="btn" id="revPrev" aria-label="이전 달">‹</button><strong id="revMonthTitle"></strong><button class="btn" id="revNext" aria-label="다음 달">›</button><button class="btn" id="revToday">오늘</button><button class="btn" id="undated">날짜 미정</button><button class="btn" id="unfinished">미완료</button><select class="input revPush" id="revCalCategory" aria-label="일정 분류"></select><input class="input" id="revCalSearch" placeholder="일정 검색" aria-label="일정 검색"></div>
+<div class="revCalendarLayout"><div class="revPanel"><h2>월간 일정</h2><div class="revWeek">${['일','월','화','수','목','금','토'].map(x=>`<div>${x}</div>`).join('')}</div><div class="revCalendar" id="revCalendarGrid"></div></div><div class="revSide"><div class="revPanel"><h2 id="revTaskFormTitle">일정 등록</h2><form id="revTaskForm" class="revForm"><label>일정명<input class="input" id="rTitle" required></label><label>마감일<input class="input" id="rDue" type="date"></label><label>분류<select class="input" id="rCategory"></select></label><label><input type="checkbox" id="noDue"> 날짜 미정</label><details id="rDetails"><summary>추가 설정</summary><div class="revForm"><label>유형<select class="input" id="rType"><option value="one-time">한 번 할 일 / 계속할 일</option><option value="weekly-calendar">매주 반복</option><option value="daily">매일 반복</option><option value="monthly-weekday">매달 특정 요일</option></select></label><div id="rRepeat" hidden><label>반복 시작<input class="input" id="rStart" type="date"></label><label>반복 종료 (포함)<input class="input" id="rEnd" type="date"></label><div class="revRow" id="rWeekdays">${['일','월','화','수','목','금','토'].map((x,i)=>`<label><input type="checkbox" value="${i}">${x}</label>`).join('')}</div><div id="rMonthly" class="revRow"><select class="input" id="rOrdinal">${['첫째','둘째','셋째','넷째','마지막'].map((x,i)=>`<option value="${i+1}">${x}</option>`).join('')}</select><select class="input" id="rMonthlyDay">${['일','월','화','수','목','금','토'].map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></div></div><label>시작일 · 기간 일정만<input class="input" type="date" id="from7"></label><label>예상 시간(분)<input class="input" type="number" min="1" id="estimate7"></label><label>체크리스트<textarea id="checks7" placeholder="한 줄에 한 항목"></textarea></label><label>시간<input class="input" type="time" id="rTime"></label><label>설명<textarea id="rDescription"></textarea></label><label>메모<textarea id="rNotes"></textarea></label><label>앱 내 알림 강조<select class="input" id="rAlert"><option value="0">끔</option><option value="1">켬</option></select></label><label>며칠 전부터<input class="input" type="number" min="0" max="60" id="rLead" value="0"></label><p class="revMuted">휴대폰 푸시 알림은 제공하지 않습니다.</p></div></details><div class="revRow"><button class="btn primary">일정 저장</button><button class="btn" type="button" id="rCancel">새로 작성</button></div></form></div><div class="revPanel"><h2 id="revDayTitle"></h2><div class="revRow"><button class="btn primary" id="revDaily">하루 계획 / 실제</button><button class="btn" id="chat7">ChatGPT로 하루 짜기</button><button class="btn" id="revJournal">회고</button></div><div id="revDayList"></div><form class="revRow" id="revQuickLog"><input class="input" id="revQuickText" placeholder="오늘의 실행 기록 한 줄" required><button class="btn">기록</button></form><div id="revDayLogs"></div></div></div></div></section>
+<section id="revPlanningPage" hidden><div class="revHeading"><h1>Planning</h1><div class="revRow"><button class="btn" id="pLoadSaved">저장된 계획</button><button class="btn primary" id="pNew">새 계획</button></div></div><div class="revToolbar"><input class="input" id="pName" placeholder="계획명" aria-label="계획명"><input class="input" type="date" id="pStart" aria-label="검토 시작일">~<input class="input" type="date" id="pEnd" aria-label="검토 종료일"><select class="input" id="pCategory" aria-label="계획 분류"></select><button class="btn primary" id="pLoad">업무 불러오기</button><details class="pop5"><summary>기간 옵션</summary><div class="revRow"><button class="btn small" data-period="week">이번 주</button><button class="btn small" data-period="month">이번 달</button><button class="btn small" data-period="quarter">향후 3개월</button><label class="revMuted"><input type="checkbox" id="pOverdue">기한 지난 미완료 포함</label></div></details><button class="btn revPush" id="pSave">계획 저장</button></div><div class="revPlanLayout"><div class="revPanel"><div class="line5"><h2>업무 목록</h2><span id="nTasks5" class="revMuted"></span></div><div id="pTasks" class="revCards"></div></div><div class="revPanel"><div class="line5"><h2>판단 기준</h2><div class="switch5"><button class="btn" data-matrix="priority">업무 우선순위</button><button class="btn" data-matrix="alternative">대안 선택</button><details class="pop5"><summary aria-label="비교 옵션">▾</summary><div><button class="btn" id="weights">가중치 비교</button></div></details></div></div><div class="revAxis" id="pY"></div><div class="revMatrix" id="pMatrix"></div><div class="revAxis" id="pX"></div><button class="btn small" id="pUnclassify" style="margin-top:12px">선택 카드 판단 해제</button></div><div class="revPanel"><div class="line5"><h2>실행 순서 비교</h2></div><div id="compare6"></div><details id="final6" open><summary class="line5"><b>최종 실행 순서</b><span class="revMuted" id="pStatus"></span></summary><div id="pOrder" class="revCards"></div><div class="revForm" style="margin-top:12px"><button class="btn primary" id="pConfirm">순서 확정</button></div></details></div></div></section>
+<section id="revMemoPage" hidden><div class="revHeading"><h1>Memo</h1><button class="btn primary" id="newMemo">＋ 새 메모</button></div><div class="revMemoLayout"><div class="revPanel"><div class="revRow"><h2 id="mHeading">메모 작성</h2><button class="btn revPush" id="memoMore" hidden>•••</button></div><form class="revForm" id="mForm"><label>제목<input class="input" id="mTitle"></label><label>내용<textarea id="mBody" style="min-height:355px" required placeholder="생각이나 경험을 기록하세요"></textarea></label><div class="line5 memoMeta5"><details id="sourceBox"><summary>＋ 출처 추가</summary><input class="input" id="mSource"></details><label>분류<input class="input" id="mCategory" list="mCategories"></label><datalist id="mCategories"></datalist></div><div hidden><span class="revMuted">태그 · 선택</span><div id="mTags" class="revRow"></div></div><div class="line5 memoFoot5"><button type="button" class="link5" id="related5"></button><button class="btn primary">메모 저장</button><button class="btn" type="button" id="mReset">새로 작성</button><button class="btn danger" type="button" id="mDelete" hidden>삭제</button></div></form></div><div class="revPanel"><div class="line5"><h2>메모 찾기</h2><select id="sort5" aria-label="메모 정렬"><option>최근 작성순</option><option>오래된 순</option><option>최근 수정순</option></select></div><div class="revToolbar"><input class="input" id="mSearch" placeholder="제목 또는 내용 검색"><input class="input" type="date" id="mDate" aria-label="메모 작성일"><select class="input" id="mFilterCategory" aria-label="메모 분류"></select><select class="input" id="mStatus" aria-label="처리 상태"><option value="">전체 상태</option><option value="raw">미처리</option><option value="exported">내보내기 완료</option><option value="organized">지식 정리 완료</option></select></div><div id="memoResults"></div><div hidden><div class="revRow"><button class="btn" id="mSelectAll">검색 결과 전체 선택</button><button class="btn" id="mSelectRaw">미처리 선택</button><button class="btn" id="mClear">선택 해제</button><span id="mCount" class="revMuted"></span></div><div class="revTableWrap"><table class="revTable"><thead><tr><th>선택</th><th>제목</th><th>작성일</th><th>상태</th></tr></thead><tbody id="mList"></tbody></table></div><div class="revRow" style="margin-top:20px"><button class="btn primary" id="mMarkdown">Markdown 다운로드</button><button class="btn" id="mCopy">Markdown 복사</button><button class="btn" id="mJson">JSON 내보내기</button><select class="input" id="mBulkStatus" style="width:auto"><option value="raw">미처리</option><option value="exported">내보내기 완료</option><option value="organized">지식 정리 완료</option></select><button class="btn" id="mApplyStatus">상태 적용</button></div></div></div></div></section>
+<section id="revSettingsPage" hidden>
+<div class="revHeading"><h1>Settings</h1></div>
+<div class="revSettings">
+ <div class="revPanel" id="revAccount">
+  <h2>기본 설정</h2>
+  <div class="setting5"><div><b>계정 및 동기화</b><small id="revSyncStatus"></small></div><button class="btn" id="account5">계정 관리</button></div>
+  <button class="btn" id="syncReview" hidden>동기화 검토</button>
+  <button hidden id="revLoadOldCloud">이전 클라우드 기록 가져오기</button>
+  <div class="setting5"><div><b>일정 분류</b><small id="taskCats5"></small></div><button class="btn" id="revCategories" aria-label="일정 분류 관리">관리</button></div>
+  <div class="setting5"><div><b>메모 분류</b><small id="memoCats5"></small></div><button class="btn" id="revTags" aria-label="메모 분류 관리">관리</button></div>
+ </div>
+ <div class="revSide">
+  <div class="revPanel">
+   <div class="line5"><h2>가져오기 및 내보내기</h2><button class="link5" id="history4">가져오기 기록　›</button></div>
+   <button class="transfer5" id="dataIn"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span><b>가져오기</b><small>파일을 열거나 ChatGPT 답변을 붙여넣습니다.</small></span>›</button>
+   <button class="transfer5" id="dataOut"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span><b>내보내기</b><small>전체 기록 또는 필요한 항목만 파일로 저장합니다.</small></span>›</button>
+   <div class="revMuted" id="revSaved"></div>
+  </div>
+  <div class="revPanel">
+   <div class="line5"><h2>ChatGPT로 기록하기</h2><button class="link5" id="edit4">요청문 관리　›</button></div>
+   <div class="line5"><select class="input" id="promptType" aria-label="요청문 종류"></select><button class="btn soft5" id="copy4">요청문 복사</button></div>
+  </div>
+ </div>
+</div>
+<div hidden id="accountHome5"><div id="revAccountButtons"></div></div>
+<div hidden><button id="revBackup"></button><button id="jsonExport"></button><button id="aiPaste"></button><button id="aiGuide"></button><input type="file" id="revImport" accept="application/json"><button id="revLegacyLocal"></button><button id="revLegacyRecords"></button></div>
+</section>
 </main><dialog id="revDialog"><div class="revHeading"><h2 id="revDialogTitle"></h2><button class="btn" id="revDialogClose">닫기</button></div><div id="revDialogBody"></div></dialog><dialog id="revLegacyDialog"><div class="revHeading"><strong>하루 계획 · 실행 기록</strong><button class="btn" id="revLegacyClose">닫기</button></div><div id="revLegacyBody"></div></dialog></div>`;
 document.body.append(revRoot);
 revRoot.addEventListener('input',e=>{if(e.target.closest('#revTaskForm,#mForm,#revQuickLog'))revFormDraft=true;});
@@ -1860,14 +1999,19 @@ $('#revLegacyBody').append($('#dayPlanPage'));
 let revEditTask=null;
 function revFillTask(id=null){
   revEditTask=id;const t=state.tasks[id];$('#revTaskFormTitle').textContent=t?'일정 수정 · 이번 회차':'일정 등록';
-  $('#rTitle').value=t?.title||'';$('#rDue').value=t?.dueDate||revDate;$('#rCategory').innerHTML=revOptions(t?.keywordId||state.keywords[0]?.id);$('#rTime').value=t?.dueTime||'';$('#rDescription').value=t?.description||'';$('#rNotes').value=t?.notes||'';$('#rAlert').value=String(t?.alertOn||0);$('#rLead').value=t?.alertLeadDays||0;
-  $('#rType').value='one-time';$('#rType').disabled=!!t;$('#rStart').value=revDate;$('#rEnd').value=toISO(new Date(dateFromIso(revDate).getFullYear(),dateFromIso(revDate).getMonth()+3,0));$$('#rWeekdays input').forEach(e=>e.checked=Number(e.value)===dateFromIso(revDate).getDay());revRepeatUI();
+  $('#rTitle').value=t?.title||'';$('#rDue').value=t?t.dueDate:revDate;$('#rCategory').innerHTML=revOptions(t?.keywordId||state.keywords[0]?.id);$('#rTime').value=t?.dueTime||'';$('#rDescription').value=t?.description||'';$('#rNotes').value=t?.notes||'';$('#rAlert').value=String(t?.alertOn||0);$('#rLead').value=t?.alertLeadDays||0;
+  $('#from7').value=t?.startDate||'';$('#estimate7').value=t?.estimatedMinutes||'';$('#checks7').value=(t?.checklist||[]).map(c=>c.text).join('\n');
+  $('#rType').value='one-time';$('#rType').disabled=!!t;$('#rStart').value=revDate;$('#rEnd').value=toISO(new Date(dateFromIso(revDate).getFullYear(),dateFromIso(revDate).getMonth()+3,0));$$('#rWeekdays input').forEach(e=>e.checked=Number(e.value)===dateFromIso(revDate).getDay());revRepeatUI();$('#noDue').checked=!!t&&!t.dueDate;$('#rDue').disabled=$('#noDue').checked;
 }
 function revRepeatUI(){const type=$('#rType').value;$('#rRepeat').hidden=type==='one-time';$('#rWeekdays').hidden=type!=='weekly-calendar';$('#rMonthly').hidden=type!=='monthly-weekday';}
 function revSaveTask(e){
-  e.preventDefault();const title=$('#rTitle').value.trim(),due=$('#rDue').value,type=$('#rType').value;
-  if(!title||!revDateOK(due))return alert('일정명과 날짜를 확인하세요.');
+  e.preventDefault();const title=$('#rTitle').value.trim(),due=$('#noDue').checked?'':$('#rDue').value,type=$('#rType').value;
+  if(!title||(!revDateOK(due)&&(!$('#noDue').checked||type!=='one-time')))return alert('일정명과 날짜를 확인하세요.');
   let dates=[due];const start=$('#rStart').value,end=$('#rEnd').value,days=$$('#rWeekdays input:checked').map(e=>Number(e.value));
+  const startDate=$('#from7').value,estimatedMinutes=Number($('#estimate7').value)||null;
+  if(startDate&&(type!=='one-time'||!due||startDate>due))return alert('시작일은 반복하지 않는 일정의 마감일 이전 또는 당일로 지정하세요.');
+  const previous=[...(state.tasks[revEditTask]?.checklist||[])];
+  const checklist=$('#checks7').value.split('\n').map(s=>s.trim()).filter(Boolean).map(text=>{const i=previous.findIndex(c=>c.text===text);return i<0?{text,done:false}:previous.splice(i,1)[0];});
   if(!revEditTask&&type!=='one-time'){
     if(!revDateOK(start)||!revDateOK(end)||start>end)return alert('반복 시작일과 종료일을 확인하세요.');
     if((dateFromIso(end)-dateFromIso(start))/86400000>1827)return alert('반복 기간은 한 번에 5년 이내로 설정하세요.');
@@ -1878,32 +2022,47 @@ function revSaveTask(e){
     if(!dates.length)return alert('선택한 기간에 해당하는 날짜가 없습니다.');
   }
   const now=new Date().toISOString(),seriesId=dates.length>1?uid():null;
-  dates.forEach(date=>{const id=revEditTask||uid(),old=state.tasks[id]||{};state.tasks[id]={...old,id,title,dueDate:date,keywordId:$('#rCategory').value,dueTime:$('#rTime').value||null,description:$('#rDescription').value,notes:$('#rNotes').value,alertOn:Number($('#rAlert').value),alertLeadDays:Math.max(0,Number($('#rLead').value)||0),resultStatus:old.resultStatus||'pending',createdAt:old.createdAt||now,updatedAt:now,repeatType:revEditTask?old.repeatType:type,seriesId:old.seriesId||seriesId,repeatStart:revEditTask?old.repeatStart||null:start,repeatEnd:revEditTask?old.repeatEnd||null:end};});
+  dates.forEach(date=>{const id=revEditTask||uid(),old=state.tasks[id]||{};state.tasks[id]={...old,id,title,startDate,estimatedMinutes,checklist:revClone(checklist),dueDate:date,keywordId:$('#rCategory').value,dueTime:$('#rTime').value||null,description:$('#rDescription').value,notes:$('#rNotes').value,alertOn:Number($('#rAlert').value),alertLeadDays:Math.max(0,Number($('#rLead').value)||0),resultStatus:old.resultStatus||'pending',createdAt:old.createdAt||now,updatedAt:now,repeatType:revEditTask?old.repeatType:type,seriesId:old.seriesId||seriesId,repeatStart:revEditTask?old.repeatStart||null:start,repeatEnd:revEditTask?old.repeatEnd||null:end};});
   revFillTask();revStore();toast(`${dates.length}개 일정 저장됨`);
 }
 function revCalendarRender(){
   const cat=$('#revCalCategory').value,q=$('#revCalSearch').value.trim().toLowerCase();$('#revCalCategory').innerHTML=revOptions(cat,true);
-  const items=Object.values(state.tasks).filter(t=>(!cat||t.keywordId===cat)&&(!q||[t.title,t.description,t.notes].join(' ').toLowerCase().includes(q)));
+  const items=Object.values(state.tasks).filter(t=>(!cat||t.keywordId===cat)&&(!q||[t.title,t.description,t.notes].join(' ').toLowerCase().includes(q)));$('#undated').textContent='날짜 미정 '+Object.values(state.tasks).filter(t=>!t.dueDate&&!revDone(t)).length;$('#unfinished').textContent='미완료 '+Object.values(state.tasks).filter(t=>!revDone(t)).length;
   const first=dateFromIso(revMonth+'-01'),start=addDays(first,-first.getDay()),last=new Date(first.getFullYear(),first.getMonth()+1,0),cells=Math.ceil((first.getDay()+last.getDate())/7)*7;
   $('#revMonthTitle').textContent=`${first.getFullYear()}년 ${first.getMonth()+1}월`;
-  $('#revCalendarGrid').innerHTML=Array.from({length:cells},(_,i)=>{const d=addDays(start,i),iso=toISO(d),tasks=items.filter(t=>t.dueDate===iso);return `<div class="revDay ${iso===revDate?'selected':''} ${iso===revToday()?'today':''} ${d.getMonth()!==first.getMonth()?'other':''}" data-date="${iso}" tabindex="0" role="button" aria-label="${iso} 일정 ${tasks.length}개"><div class="revDayNum">${d.getDate()}</div>${tasks.slice(0,3).map(t=>`<button class="revEvent" data-task="${esc(t.id)}" style="border-left-color:${kwColor(t.keywordId).bar}">${revDone(t)?'✓ ':''}${esc(t.title)}</button>`).join('')}${tasks.length>3?`<small>+${tasks.length-3}개</small>`:''}</div>`;}).join('');
+  const month7=monthRows7(items,start,cells),rank=ranks7(revDate);
+  $('#revCalendarGrid').innerHTML=Array.from({length:cells},(_,i)=>{const d=addDays(start,i),iso=toISO(d),tasks=month7[i];return `<div class="revDay ${iso===revDate?'selected':''} ${iso===revToday()?'today':''} ${d.getMonth()!==first.getMonth()?'other':''}" data-date="${iso}" tabindex="0" role="button" aria-label="${iso} 일정 ${tasks.filter(Boolean).length}개"><div class="revDayNum">${d.getDate()}</div>${tasks.slice(0,3).map(t=>!t?'<div class="revEvent" style="visibility:hidden">-</div>':`<button draggable="true" class="revEvent ${t.startDate&&iso>t.startDate?'left7':''} ${t.startDate&&iso<t.dueDate?'right7':''}" data-task="${esc(t.id)}" style="border-left-color:${kwColor(t.keywordId).bar}">${revDone(t)?'✓ ':''}${esc(t.title)}</button>`).join('')}${tasks.slice(3).filter(Boolean).length?`<small>+${tasks.slice(3).filter(Boolean).length}개</small>`:''}</div>`;}).join('');
   $$('#revCalendarGrid [data-date]').forEach(el=>{const choose=()=>{revDate=el.dataset.date;revCalendarRender();};el.onclick=e=>{const b=e.target.closest('[data-task]');if(b)revTaskDetail(b.dataset.task);else choose();};el.onkeydown=e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose();}};});
+  calendarDrag7();
   $('#revDayTitle').textContent=dayPlanDateLabel(revDate)+' · 하루 보기';
-  $('#revDayList').innerHTML=items.filter(t=>t.dueDate===revDate).map(t=>`<button class="revEvent" data-task="${esc(t.id)}">${esc(t.dueTime||'')} ${esc(t.title)} · ${revStatus(t)}</button>`).join('')||'<p class="revEmpty">등록된 일정이 없습니다.</p>';
+  $('#revDayList').innerHTML=items.filter(t=>onDay7(t,revDate)||rank.has(t.id)).sort((a,b)=>(rank.get(a.id)||Infinity)-(rank.get(b.id)||Infinity)).map(t=>`<button class="revEvent" data-task="${esc(t.id)}">${rank.has(t.id)?rank.get(t.id)+'. ':''}${esc(t.dueTime||'')} ${esc(t.title)} · ${revStatus(t)}</button>`).join('')||'<p class="revEmpty">등록된 일정이 없습니다.</p>';
   $$('#revDayList [data-task]').forEach(b=>b.onclick=()=>revTaskDetail(b.dataset.task));
-  $('#revDayLogs').innerHTML=Object.values(state.taskLogs||{}).filter(l=>l.date===revDate).sort((a,b)=>(b.at||'').localeCompare(a.at||'')).map(l=>`<div class="revLog"><span class="revMuted">${esc(l.title||'기록')}</span><br>${esc(l.text)}</div>`).join('');
+  timeline7(revDate);
 }
 function revTaskDetail(id){
   const t=state.tasks[id];if(!t)return alert('삭제된 일정입니다.');
-  revOpen(t.title,`<p>${esc(t.dueDate||'날짜 없음')} ${esc(t.dueTime||'')} · ${esc(revCategory(t))} · ${revStatus(t)}</p><p style="white-space:pre-wrap">${esc(t.description||'')}</p><p style="white-space:pre-wrap">${esc(t.notes||'')}</p><div class="revForm"><label>진행 기록<textarea id="tdLog"></textarea></label><div class="revRow"><button class="btn" id="tdAdd">기록 추가</button><button class="btn primary" id="tdDone">${revDone(t)?'미완료로 변경':'완료'}</button><button class="btn" id="tdEdit">일정 수정</button><button class="btn danger" id="tdDelete">삭제</button></div><label>미룰 날짜<input class="input" type="date" id="tdPostponeDate" value="${esc(t.dueDate||revDate)}"></label><button class="btn" id="tdPostpone">이유와 함께 미루기</button></div><h3>기록</h3>${Object.values(state.taskLogs).filter(l=>l.taskId===id).map(l=>`<div class="revLog">${esc(l.date)} · ${esc(l.text)}</div>`).join('')}`);
+  revOpen(t.title,`<p id="status7">${esc(t.dueDate||'날짜 없음')} ${esc(t.dueTime||'')} · ${esc(revCategory(t))} · ${revStatus(t)}</p><p style="white-space:pre-wrap">${esc(t.description||'')}</p><p style="white-space:pre-wrap">${esc(t.notes||'')}</p><div class="revForm"><label>진행 기록<textarea id="tdLog"></textarea></label><div class="revRow"><button class="btn" id="tdAdd">기록 추가</button><button class="btn primary" id="tdDone">${revDone(t)?'미완료로 변경':'완료'}</button><button class="btn" id="tdEdit">일정 수정</button><button class="btn danger" id="tdDelete">삭제</button></div><label>미룰 날짜<input class="input" type="date" id="tdPostponeDate" value="${esc(t.dueDate||revDate)}"></label><button class="btn" id="tdPostpone">이유와 함께 미루기</button></div><h3>기록</h3>${Object.values(state.taskLogs).filter(l=>l.taskId===id).map(l=>`<div class="revLog">${esc(l.date)} · ${esc(l.text)}</div>`).join('')}`);
+  detail7(t);
+  for(const m of Object.values(state.memos).filter(m=>memoLinks7(m).includes(id))){
+    const b=document.createElement('button');b.className='btn';b.textContent='관련 메모 · '+(m.title||m.body.slice(0,32));b.onclick=()=>{revClose();revTab='Memo';revRender();revMemoReset(m.id);};$('#revDialogBody').append(b);
+  }
+  for(const p of Object.values(state.plans).filter(p=>p.confirmed&&p.order.includes(id))){
+    const a=document.createElement('p');a.textContent=p.name+' · 실행 순서 '+(p.order.indexOf(id)+1)+'번째';$('#revDialogBody').prepend(a);
+  }
   const log=text=>{const key=uid();state.taskLogs[key]={id:key,taskId:id,title:t.title,text,date:revToday(),at:new Date().toISOString()};};
   $('#tdAdd').onclick=()=>{const text=$('#tdLog').value.trim();if(!text)return;log(text);revStore();revTaskDetail(id);};
-  $('#tdDone').onclick=()=>{t.resultStatus=revDone(t)?'pending':'success';t.doneAt=null;t.resultAt=new Date().toISOString();t.updatedAt=t.resultAt;log(`${t.resultStatus==='success'?'완료':'미완료로 변경'}${$('#tdLog').value?' · '+$('#tdLog').value:''}`);revClose();revStore();};
+  $('#tdDone').onclick=()=>{t.resultStatus=revDone(t)?'pending':'success';t.doneAt=null;t.progress='todo';t.resultAt=new Date().toISOString();t.updatedAt=t.resultAt;log(`${t.resultStatus==='success'?'완료':'미완료로 변경'}${$('#tdLog').value?' · '+$('#tdLog').value:''}`);revClose();revStore();};
   $('#tdEdit').onclick=()=>{revClose();revTab='Calendar';revFillTask(id);revRender();$('#rTitle').focus();};
   $('#tdDelete').onclick=()=>{if(!confirm('이 일정만 삭제할까요? 반복 일정의 다른 회차와 기록은 보존됩니다.'))return;delete state.tasks[id];revClose();revStore();};
-  $('#tdPostpone').onclick=()=>{const d=$('#tdPostponeDate').value;if(!revDateOK(d))return alert('날짜를 선택하세요.');log(`${t.dueDate} → ${d} · ${$('#tdLog').value||'미룸'}`);t.dueDate=d;t.updatedAt=new Date().toISOString();revClose();revStore();};
+  $('#tdPostpone').onclick=()=>{const d=$('#tdPostponeDate').value;if(!revDateOK(d)||t.startDate&&d<t.startDate)return alert('날짜를 선택하세요.');log(`${t.dueDate} → ${d} · ${$('#tdLog').value||'미룸'}`);t.dueDate=d;t.updatedAt=new Date().toISOString();revClose();revStore();};
 }
-function revPlanChanged(){revDirty=true;revPlan.confirmed=false;if(!revPlan.manual)revPlan.order=revSortPlan(revPlan);revPlanningRender();}
+function revPlanChanged(){
+  revDirty=true;
+  if(revPlan.confirmed)revPlan.manual=true;
+  revPlan.confirmed=false;
+  if(!revPlan.manual&&revPlan.orderBasis)revPlan.order=revSortPlan(revPlan);
+  revPlanningRender();
+}
 function revJudgment(id,key){const q=revPlan.judgments[id]?.[key];return q==null?'미분류':revMatrices[key].names[q];}
 function revPlace(id,quadrant,before=null){
   if(!revPlan.ids.includes(id))return;
@@ -1915,24 +2074,27 @@ function revMoveOrder(id,before){const list=revPlan.order.filter(x=>x!==id),idx=
 function revCard(id,place,index=0){
   const t=revTask(id),j=revPlan.judgments[id]||{};
   if(!t)return `<div class="revCard"><strong>원본 일정 삭제됨</strong><small>${esc(id)}</small><button class="btn small" data-remove="${esc(id)}">계획에서 제외</button></div>`;
-  return `<div class="revCard ${revSelected===id?'chosen':''}" data-card="${esc(id)}" data-place="${place}" draggable="true" tabindex="0" role="button" aria-label="${esc(t.title)} 선택" style="border-left-color:${kwColor(t.keywordId).bar}"><strong>${place==='order'?`${index+1}. `:''}${esc(t.title)} ${revDone(t)?'✓':''}</strong><small>${esc(t.dueDate||'기한 없음')} · ${esc(revCategory(t))}${t.dueDate<revToday()&&!revDone(t)?' · 기한 지남':''}</small><small>우선순위: ${revJudgment(id,'priority')}<br>대안: ${revJudgment(id,'alternative')}</small><div class="revRow"><button class="btn small" data-detail="${esc(id)}">상세</button>${place==='order'?`<button class="btn small" data-order-up="${esc(id)}" aria-label="위로 이동">↑</button><button class="btn small" data-order-down="${esc(id)}" aria-label="아래로 이동">↓</button>`:place==='matrix'?`<button class="btn small" data-matrix-up="${esc(id)}" aria-label="영역 내 위로 이동">↑</button><button class="btn small" data-matrix-down="${esc(id)}" aria-label="영역 내 아래로 이동">↓</button>`:''}</div></div>`;
+  return `<div class="revCard ${place==='list'&&j[revMatrix]!=null?revMatrix+' placed6':''} ${revSelected===id?'chosen':''}" data-card="${esc(id)}" data-place="${place}" draggable="true" tabindex="0" role="button" aria-label="${esc(t.title)} 선택" style="--task-dot:${kwColor(t.keywordId).bar}"><button class="vTitle" data-detail="${esc(id)}">${place==='order'?'<span class="rank5">'+(index+1)+'</span>':''}${esc(t.title)}${revDone(t)?' ✓':t.progress==='doing'?' · 진행 중':t.progress==='hold'?' · 보류':''}</button>${place==='list'?'<small>'+esc(t.dueDate?.slice(5).replace('-','.')||'날짜 미정')+' <i></i> '+esc(revCategory(t))+'</small><div class="flags6">'+assignment6(j)+'</div>':''}${place==='order'?'<button class="btn small" data-order-up="'+esc(id)+'">↑</button><button class="btn small" data-order-down="'+esc(id)+'">↓</button>':''}</div>`;
 }
 function revPlanningRender(){
   if(!revPlan)return;
   const m=revMatrices[revMatrix];$('#pX').textContent=`낮음 ← ${m.x} → 높음`;$('#pY').textContent=`↑ ${m.y} 높음`;
   $$('[data-matrix]').forEach(b=>b.classList.toggle('primary',b.dataset.matrix===revMatrix));
-  $('#pStatus').textContent=`${revPlan.ids.length}개 · ${revPlan.confirmed?'확정':revPlan.manual?'수동 순서':'잠정 순서'}${revDirty?' · 저장 전':''}`;
+  $('#nTasks5').textContent=revPlan.ids.length+'건';
+  $('#pStatus').textContent=(revPlan.confirmed?'확정':revPlan.manual?'직접 조정':!revPlan.orderBasis?'기존 순서':revPlan.orderBasis==='alternative'?'대안 기준':'우선순위 기준')+(revDirty?' · 저장 전':'');
+  $('#pUnclassify').hidden=!revPlan.ids.includes(revSelected);
   $('#pTasks').innerHTML=revPlan.ids.map(id=>revCard(id,'list')).join('')||'<p class="revEmpty">기간을 정하고 업무를 불러오세요.</p>';
   const ordered=[...new Set([...(revPlan.matrixOrder?.[revMatrix]||[]),...revPlan.ids])].filter(id=>revPlan.ids.includes(id));
   $('#pMatrix').innerHTML=m.names.map((name,q)=>`<div class="revQuadrant" data-quadrant="${q}"><button data-place-selected="${q}">${name}</button><small>${m.details[q]}</small><div class="revCards">${ordered.filter(id=>revPlan.judgments[id]?.[revMatrix]===q).map(id=>revCard(id,'matrix')).join('')}</div></div>`).join('');
+  compareOrders();
   $('#pOrder').innerHTML=revPlan.order.map((id,i)=>revCard(id,'order',i)).join('')||'<p class="revEmpty">검토 대상 없음</p>';
   $$('#revPlanningPage [data-card]').forEach(card=>{
-    card.onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.detail)revTaskDetail(b.dataset.detail);else if(b.dataset.orderUp||b.dataset.orderDown){const list=revPlan.order,pos=list.indexOf(card.dataset.card),to=pos+(b.dataset.orderUp?-1:1);if(to>=0&&to<list.length){[list[pos],list[to]]=[list[to],list[pos]];revPlan.manual=true;revPlanChanged();}}else{
+    card.onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.detail)planInfo(b.dataset.detail);else if(b.dataset.orderUp||b.dataset.orderDown){const list=revPlan.order,pos=list.indexOf(card.dataset.card),to=pos+(b.dataset.orderUp?-1:1);if(to>=0&&to<list.length){[list[pos],list[to]]=[list[to],list[pos]];revPlan.manual=true;revPlanChanged();}}else{
       const id=card.dataset.card,q=revPlan.judgments[id]?.[revMatrix],list=ordered.filter(x=>revPlan.judgments[x]?.[revMatrix]===q),pos=list.indexOf(id),to=pos+(b.dataset.matrixUp?-1:1);if(to>=0&&to<list.length){const a=ordered.indexOf(id),z=ordered.indexOf(list[to]);[ordered[a],ordered[z]]=[ordered[z],ordered[a]];revPlan.matrixOrder ||= {};revPlan.matrixOrder[revMatrix]=ordered;revPlanChanged();}
     }return;}revSelected=card.dataset.card;revPlanningRender();};
     card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();revSelected=card.dataset.card;revPlanningRender();}};
     card.ondragstart=e=>{revDrag=card.dataset.card;e.dataTransfer.setData('text/plain',revDrag);};card.ondragend=()=>{revDrag=null;$$('.revDrop').forEach(e=>e.classList.remove('revDrop'));};
-    const handle=document.createElement('span');handle.className='revTouchHandle';handle.textContent='길게 눌러 이동';card.querySelector('.revRow').append(handle);
+    const handle=document.createElement('span');handle.className='revTouchHandle';handle.textContent='⠿';handle.title='길게 눌러 이동';card.prepend(handle);
     card.onpointerdown=e=>{if(e.pointerType!=='touch'||!e.target.closest('.revTouchHandle'))return;revTouch={id:card.dataset.card,x:e.clientX,y:e.clientY,at:Date.now(),active:false};};
   });
   $$('#revPlanningPage [data-remove]').forEach(b=>b.onclick=()=>{const id=b.dataset.remove;revPlan.ids=revPlan.ids.filter(x=>x!==id);revPlan.order=revPlan.order.filter(x=>x!==id);delete revPlan.judgments[id];revPlanChanged();});
@@ -1946,6 +2108,7 @@ function revSyncPlanFields(){
   $('#pName').value=revPlan.name;$('#pStart').value=revPlan.start;$('#pEnd').value=revPlan.end;$('#pCategory').innerHTML=revOptions(revPlan.category,true);
 }
 function revSavePlan(confirmed=false){
+  if(confirmed&&revPlan.order.some((k,i)=>{const prior=revPlan.judgments[k]?.after;return prior&&(!revPlan.order.includes(prior)||revPlan.order.indexOf(prior)>=i);}))return alert('선행 업무를 먼저 배치하세요.');
   const name=$('#pName').value.trim();if(!name)return alert('계획명을 입력하세요.');
   if(revPlan.start!==$('#pStart').value||revPlan.end!==$('#pEnd').value||revPlan.category!==$('#pCategory').value)return alert('기간 또는 분류가 변경되었습니다. 업무 불러오기를 눌러 대상 목록부터 갱신하세요.');
   revPlan.name=name;revPlan.confirmed=confirmed;revPlan.updatedAt=new Date().toISOString();state.plans[revPlan.id]=revClone(revPlan);revDirty=false;revStore();toast(confirmed?'실행 순서 확정됨':'계획 저장됨');
@@ -1954,31 +2117,235 @@ function revMemoStatus(m){return m.processingStatus||'raw';}
 const revMemoStatusNames={raw:'미처리',exported:'내보내기 완료',organized:'지식 정리 완료'};
 function revMemoRows(){const q=$('#mSearch').value.toLowerCase(),date=$('#mDate').value,category=$('#mFilterCategory').value,status=$('#mStatus').value;return Object.values(state.memos).filter(m=>(!q||[m.title,m.body,m.source,...(m.tags||[]).map(memoTagName)].join(' ').toLowerCase().includes(q))&&(!date||revMemoDate(m)===date)&&(!category||(m.category||m.type||'')===category)&&(!status||revMemoStatus(m)===status)).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));}
 function revMemoDate(m){const d=new Date(m.createdAt);return Number.isNaN(+d)?'':toISO(d);}
-function revMemoReset(id=null){revMemoId=id;const m=state.memos[id];$('#mHeading').textContent=m?'메모 수정':'새 메모';$('#mTitle').value=m?.title||'';$('#mBody').value=m?.body||'';$('#mSource').value=m?.source||'';$('#mCategory').value=m?.category||m?.type||'';$('#mDelete').hidden=!m;$('#mTags').innerHTML=state.memoTags.map(t=>`<label class="revMuted"><input type="checkbox" value="${esc(t.id)}" ${m?.tags?.includes(t.id)?'checked':''}>${esc(t.name)}</label>`).join('');}
+function revMemoReset(id=null){revMemoId=id;syncMemo5();$('#memoMore').hidden=!state.memos[id];$('#sourceBox').open=!!state.memos[id]?.source;const m=state.memos[id];$('#mHeading').textContent='메모 작성';$('#mTitle').value=m?.title||'';$('#mBody').value=m?.body||'';$('#mSource').value=m?.source||'';$('#mCategory').value=m?.category||m?.type||'';$('#mDelete').hidden=!m;$('#mTags').innerHTML=state.memoTags.map(t=>`<label class="revMuted"><input type="checkbox" value="${esc(t.id)}" ${m?.tags?.includes(t.id)?'checked':''}>${esc(t.name)}</label>`).join('');}
 function revMemoRender(){const categories=[...new Set(Object.values(state.memos).map(m=>m.category||m.type||'').filter(Boolean))];const cur=$('#mFilterCategory').value;$('#mFilterCategory').innerHTML='<option value="">전체 분류</option>'+categories.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');$('#mCategories').innerHTML=categories.map(c=>`<option value="${esc(c)}"></option>`).join('');
   revSelectedMemos=new Set([...revSelectedMemos].filter(id=>state.memos[id]));$('#mCount').textContent=`${revSelectedMemos.size}건 선택`;
-  $('#mList').innerHTML=revMemoRows().map(m=>`<tr><td><input type="checkbox" data-select-memo="${esc(m.id)}" aria-label="메모 선택" ${revSelectedMemos.has(m.id)?'checked':''}></td><td><button data-edit-memo="${esc(m.id)}">${esc(m.title||m.body?.slice(0,36)||'(제목 없음)')}</button></td><td>${esc(revMemoDate(m))}</td><td><span class="revBadge">${revMemoStatusNames[revMemoStatus(m)]||'미처리'}</span></td></tr>`).join('')||'<tr><td colspan="4">검색 결과가 없습니다.</td></tr>';
+  $('#memoResults').innerHTML=sortedMemos5().map(m=>'<button class="memoItem" data-open="'+esc(m.id)+'"><span class="revBadge">'+esc(m.category||m.type||'기타')+'</span> <strong>'+esc(m.title||m.body.slice(0,32))+'</strong><small>'+revMemoDate(m).slice(5).replace("-",".")+'</small><div class="revMuted">'+esc(m.body.slice(0,80))+'</div></button>').join('')||'<p>메모가 없습니다.</p>';
+  syncMemo5();
+  $$('#memoResults button').forEach(b=>b.onclick=()=>{revMemoReset(b.dataset.open);$('#mHeading').scrollIntoView({block:'center'});});  $('#mList').innerHTML=revMemoRows().map(m=>`<tr><td><input type="checkbox" data-select-memo="${esc(m.id)}" aria-label="메모 선택" ${revSelectedMemos.has(m.id)?'checked':''}></td><td><button data-edit-memo="${esc(m.id)}">${esc(m.title||m.body?.slice(0,36)||'(제목 없음)')}</button></td><td>${esc(revMemoDate(m))}</td><td><span class="revBadge">${revMemoStatusNames[revMemoStatus(m)]||'미처리'}</span></td></tr>`).join('')||'<tr><td colspan="4">검색 결과가 없습니다.</td></tr>';
   $$('[data-select-memo]').forEach(c=>c.onchange=()=>{c.checked?revSelectedMemos.add(c.dataset.selectMemo):revSelectedMemos.delete(c.dataset.selectMemo);$('#mCount').textContent=`${revSelectedMemos.size}건 선택`;});$$('[data-edit-memo]').forEach(b=>b.onclick=()=>revMemoReset(b.dataset.editMemo));
 }
 function revMarkdown(items){return `# Raw Data Export\n\n- 내보내기 일시: ${new Date().toLocaleString('ko-KR')}\n- 전체 기록 수: ${items.length}\n\n`+items.map(m=>`---\n\n## Record ID: ${m.id}\n\n- 제목: ${m.title||''}\n- 작성일: ${m.createdAt||''}\n- 출처: ${m.source||''}\n- 분류: ${m.category||m.type||'미분류'}\n- 태그: ${(m.tags||[]).map(memoTagName).join(', ')}\n- 상태: ${revMemoStatusNames[revMemoStatus(m)]}\n\n### 원문\n\n${m.body||''}\n`).join('\n');}
 async function revExportMemos(mode){const items=[...revSelectedMemos].map(id=>state.memos[id]).filter(Boolean);if(!items.length)return alert('내보낼 메모를 선택하세요.');const text=revMarkdown(items);if(mode==='copy'){try{await navigator.clipboard.writeText(text);}catch(e){revOpen('Markdown 복사',`<textarea id="revCopyFallback" style="height:60vh"></textarea><p>전체 선택 후 복사하세요. 상태는 변경하지 않았습니다.</p>`);$('#revCopyFallback').value=text;$('#revCopyFallback').select();return;}}else if(mode==='json')revDownload(`REV2-memos-${revToday()}.json`,JSON.stringify({format:'REV2-memos',memos:Object.fromEntries(items.map(m=>[m.id,m]))},null,2));else revDownload(`REV2-memos-${revToday()}.md`,text,'text/markdown;charset=utf-8');items.forEach(m=>{if(revMemoStatus(m)==='raw')m.processingStatus='exported';m.exportedAt=new Date().toISOString();});revStore();toast('내보내기 완료 · 원문 유지');}
+const jsonGroups={tasks:'일정·반복 일정',weeklyTasks:'이전 주간 루틴',weeklyLogs:'주간 수행 기록',dayPlans:'하루 시간표·회고',memos:'메모',plans:'Planning 계획',taskLogs:'실행 기록',workBoard:'이전 작업 보드',keywords:'일정 분류',memoTags:'메모 태그',settings:'환경 설정·메모 분류',orderOverride:'정렬 순서',recordFilters:'기록 필터',ui:'화면 상태'};
+const jsonBackup=label=>revDownload('CalendarAPP-'+label+'-'+revToday()+'.json',JSON.stringify(state,null,2));
+$('#jsonExport').onclick=()=>{
+  revOpen('내보내기','<div class="revForm"><button class="btn primary" id="allBackup">전체 백업 다운로드</button><button class="btn" id="forChat6">ChatGPT용 일정 목록 다운로드</button><h3>선택 항목 내보내기</h3><label><span><input id="allParts" type="checkbox"> 전체 선택</span></label>'+Object.entries(jsonGroups).filter(([k])=>state[k]!=null).map(([k,label])=>'<label><span><input type="checkbox" data-export="'+k+'"> '+label+'</span></label>').join('')+'<button class="btn primary" id="saveParts">선택 다운로드</button></div>');$('#allBackup').onclick=()=>jsonBackup('REV6');checkAll('#allParts','[data-export]');
+  $('#forChat6').onclick=()=>{
+    const tasks=Object.values(state.tasks).map(t=>({id:t.id,title:t.title,date:t.dueDate||null,time:t.dueTime||null,category:revCategory(t),status:t.resultStatus,progress:revStatus(t),startDate:t.startDate,estimatedMinutes:t.estimatedMinutes}));
+    revDownload('CalendarAPP-tasks-'+revToday()+'.json',JSON.stringify({format:'CalendarAPP/context',tasks},null,2));
+  };
+  $('#saveParts').onclick=()=>{
+    const keys=$$('[data-export]:checked').map(c=>c.dataset.export);
+    if(!keys.length)return alert('항목을 선택하세요.');
+    if(keys.includes('plans'))keys.push('tasks');
+    if(keys.includes('tasks')||keys.includes('weeklyTasks'))keys.push('keywords');
+    if(keys.includes('memos'))keys.push('memoTags');
+    revDownload('CalendarAPP-parts-'+revToday()+'.json',JSON.stringify(Object.fromEntries(keys.map(k=>[k,state[k]])),null,2));revClose();
+  };
+};
+$('#syncReview').onclick=()=>{
+  const conflict=syncConflict;if(!conflict)return;
+  revOpen('동기화 검토','<p>이 기기의 기록을 유지하고 자동 업로드를 멈췄습니다. 먼저 양쪽 JSON을 백업하고 필요하면 선택 병합하세요. 버전을 선택하면 다른 쪽 전체가 교체됩니다.</p><div class="revRow"><button class="btn" id="saveLocalCopy">이 기기 백업</button><button class="btn" id="saveCloudCopy">클라우드 백업</button><button class="btn" id="takeCloud">클라우드 사용</button><button class="btn" id="takeLocal">이 기기 사용</button></div>');
+  $('#saveLocalCopy').onclick=()=>jsonBackup('local');
+  $('#saveCloudCopy').disabled=$('#takeCloud').disabled=!conflict.remote?.state;
+  $('#saveCloudCopy').onclick=()=>revDownload('cloud-'+revToday()+'.json',JSON.stringify(conflict.remote.state,null,2));
+  $('#takeCloud').onclick=()=>{if(conflict!==syncConflict)return revClose();jsonBackup('before-cloud');revClose();useRemote(conflict.remote);};
+  $('#takeLocal').onclick=()=>{if(conflict!==syncConflict)return revClose();if(conflict.remote?.state)$('#saveCloudCopy').click();revCloudExpected=conflict.token;revCloudBlocked=false;syncConflict=null;revClose();syncStatus('업로드 중');pushCloudState();};
+};
+const aiInstruction=()=>[
+  promptText(),
+  '필수 형식: CalendarAPP/1. 날짜 미정 task는 date:null. 기존 task 또는 memo 수정은 명시적으로 요청한 경우에만 action:"update", targetId:내보낸 실제 ID, id:이번 요청 고유키와 바꿀 필드만 제공. 삭제 금지. planning의 order와 judgments에서는 새 task id 또는 기존 일정의 실제 ID 사용. 판단한 이유는 해당 judgments 항목의 reason 문자열, 선행 일정은 after에 일정 id 하나로 기록. 근거가 없으면 생략.',
+  '오늘은 '+revToday()+' (기기 현지 날짜). 다음 자연어를 CalendarAPP에 추가할 JSON 객체 하나로 바꿔줘. 설명, 코드펜스 없이 출력. 아래 예시는 형식일 뿐 실제 내용만 포함해. 불분명한 날짜나 시간은 추측하지 말고 먼저 질문해.',
+  '약속과 할 일은 task, 이미 한 일은 log, 보관할 자료는 memo, 시간 구간이 있는 계획은 plan, 실제 활동은 actual, 일기는 journal. 중복 기록하지 마. 메모는 달력에 넣지 마. 날짜 YYYY-MM-DD, 시간 HH:mm. 시간표는 30분 단위만, 다음날은 24:00~47:30으로 표기. 원문을 임의로 요약하지 마.',
+  '각 id는 영어 숫자 _ - 로 날짜와 내용을 반영한 고유 키. 같은 기록은 같은 id. 반복은 task.date 시작일, repeat:{type:"weekly",weekdays:[1,3],until:"YYYY-MM-DD"} (일=0~토=6), daily 또는 monthly (weekday:0~6,ordinal:1~4 또는 마지막 5). 종료일 포함. 일반 task는 선택사항 startDate, estimatedMinutes, checklist(문자열 배열), progress(todo/doing/hold/done). plan,actual,log는 taskId로, memo는 taskIds 배열로 일정 연결. CalendarAPP/context는 참고용 목록이므로 기존 일정을 재생성하지 말고 실제 id로 연결해. planning은 요청할 때만 작성하고 order는 이 JSON의 task id를 실행순으로 나열. judgments는 선택사항. priority 0 일정 확보 1 먼저 처리 2 줄이기 3 위임 검토, alternative 0 우선 실행 1 투자 검토 2 소폭 개선 3 제외 검토.',
+  '기존 일정 분류: '+JSON.stringify(state.keywords.map(k=>k.name))+' / 메모 태그: '+JSON.stringify(state.memoTags.map(t=>t.name))+' / 새 분류·태그도 가능.',
+  JSON.stringify({format:'CalendarAPP/1',items:[
+    {type:'task',id:'date_meeting',title:'회의',date:revToday(),time:'14:00',category:'Project',description:'안건',notes:'준비물'},
+    {type:'memo',id:'date_note',title:'자료',body:'원문',source:'출처',category:'자료',tags:['기록']},
+    {type:'log',id:'date_log',date:revToday(),text:'문서 제출 완료'},
+    {type:'plan',id:'date_plan',date:revToday(),title:'독서',start:'09:00',end:'10:00'},
+    {type:'actual',id:'date_actual',date:revToday(),title:'독서',start:'09:30',end:'10:00',notes:'1장'},
+    {type:'journal',id:'date_diary',date:revToday(),text:'하루 회고'},
+    {type:'planning',id:'date_priority',name:'이번 주',start:revToday(),end:revToday(),order:['date_meeting'],judgments:{date_meeting:{priority:1,alternative:0,reason:"보고서 제출 전 회의가 필요함"}}}
+  ]}),'입력할 내용:'
+].join('\n');
+$('#aiGuide').onclick=async()=>{
+  const prompt=aiInstruction();
+  try{await navigator.clipboard.writeText(prompt);toast('지시문 복사됨 · ChatGPT에 붙여넣고 내용을 이어 쓰세요.');}
+  catch{revOpen('ChatGPT에 복사할 지시문','<textarea id="guideText" readonly style="width:100%;height:50vh"></textarea>');$('#guideText').value=prompt;$('#guideText').select();}
+};
+function pasteJSON(){
+  revOpen('가져오기','<button class="btn" id="pickFile">파일 열기</button><p>또는 ChatGPT 답변 붙여넣기</p><textarea id="jsonText" style="width:100%;height:40vh" placeholder="여기에 붙여넣으세요"></textarea><button class="btn primary" id="jsonPreview">미리보기</button>');$('#pickFile').onclick=()=>$('#revImport').click();
+  $('#jsonPreview').onclick=()=>{try{revImportPreview(JSON.parse($('#jsonText').value.trim().replace(/^`{3}(?:json)?\s*|\s*`{3}$/gi,'')));}catch(e){alert(e.message);}};
+}
+$('#aiPaste').onclick=pasteJSON;
+const quickJSON=document.createElement('button');quickJSON.className='btn';quickJSON.textContent='가져오기';quickJSON.onclick=pasteJSON;$('#revStats').before(quickJSON);
+function jsonCheck(ok,msg){if(!ok)throw Error(msg);}
+function safeKeys(obj){
+  if(!obj||typeof obj!=='object')return;
+  for(const k of Object.keys(obj)){jsonCheck(!['__proto__','constructor','prototype'].includes(k),'잘못된 키');safeKeys(obj[k]);}
+}
+function applyJSON(next){
+  const prior=state;
+  try{
+    state=normalize(next);revDefaults();prepareCategories(state);render();saveLocal();
+  }catch(e){state=prior;render();throw e;}
+  revClose();pushCloudState();toast('가져오기 완료');
+}
+function compileItems(raw){
+  jsonCheck(raw.format==='CalendarAPP/1'&&Array.isArray(raw.items)&&raw.items.length,'CalendarAPP/1 items 형식을 확인하세요.');
+  const next=revClone(state),now=new Date().toISOString(),seen=new Set(),updates=new Set();
+  const ref=k=>Object.hasOwn(next.tasks,k)?k:'ai_'+k;
+  const str=(s,optional=false)=>{if(optional&&s==null)return '';jsonCheck(typeof s==='string'&&(optional||s.trim()),'문자열 필수');return s;};
+  const minute=(s,max=47)=>{jsonCheck(/^\d\d:[0-5]\d$/.test(str(s))&&Number(s.slice(0,2))<=max,'시간 형식 오류');return +s.slice(0,2)*60 + +s.slice(3);};
+  const named=(list,name)=>{str(name);let rec=list.find(v=>v.name===name);if(!rec){rec={id:uid(),name};if(list===next.keywords)rec.colorName='blue';list.push(rec);}return rec.id;};
+  const link=k=>{const id=ref(str(k));jsonCheck(Object.hasOwn(next.tasks,id),'연결할 일정 없음: '+k);return id;};
+  const replace=raw.replacePlanDate;
+  if(replace!==undefined){
+    jsonCheck(revDateOK(replace)&&raw.items.every(x=>x.type==='plan'&&x.date===replace),'하루 교체는 해당 날짜의 계획 블록만 가능합니다.');
+    // Reuse IDs from this plan only; collisions elsewhere must never silently drop a block.
+    if(next.dayPlans[replace])next.dayPlans[replace].plan=[];
+  }
+  for(const [i,x] of [...raw.items.entries()].sort((a,b)=>Number(b[1]?.type==='task')-Number(a[1]?.type==='task'))){
+    try{
+      const {type,date}=x;
+      jsonCheck(/^[a-zA-Z0-9_-]{1,120}$/.test(str(x.id))&&!seen.has(x.id),'id 누락 또는 중복');seen.add(x.id);
+      if(x.time!=null)jsonCheck(typeof x.time==='string','시간 형식 오류');
+      const edit=x.action==='update',id=edit?str(x.targetId):'ai_'+x.id;
+      jsonCheck(!x.action||edit||x.action==='create','지원하지 않는 작업');
+      if(edit){
+        const pool=type==='task'?next.tasks:type==='memo'?next.memos:null;
+        jsonCheck(pool&&Object.hasOwn(pool,id)&&!updates.has(id),'수정 대상이 없거나 중복입니다.');
+        updates.add(id);
+        const v=pool[id],keys=type==='task'?['title','date','time','description','notes','category']:['title','body','source','category'];
+        jsonCheck(keys.some(k=>k in x)&&Object.keys(x).every(k=>[...keys,'type','action','id','targetId'].includes(k)),'수정 필드를 확인하세요.');
+        for(const k of keys)if(k in x){
+          if(k==='date'){jsonCheck(date===null||revDateOK(date),'날짜 오류');v.dueDate=date||'';}
+          else if(k==='time'){if(x.time)minute(x.time,23);v.dueTime=x.time||null;}
+          else if(k==='category'&&type==='task')v.keywordId=named(next.keywords,x.category);
+          else v[k]=str(x[k],!(k==='body'||k==='title'&&type==='task'));
+        }
+        if(type==='task'&&v.startDate)jsonCheck(v.startDate<=v.dueDate,'시작일 이후의 마감일을 선택하세요.');v.updatedAt=now;continue;
+      }
+      jsonCheck(['task','memo','plan','actual','log','journal','planning'].includes(type),'종류 오류');
+      if(!['memo','planning'].includes(type)&&!(type==='task'&&date==null))jsonCheck(revDateOK(date),'날짜 오류');
+      const exists=next.tasks[id]||next.memos[id]||next.taskLogs[id]||next.plans[id]||Object.values(next.dayPlans).some(d=>d.journalIds?.includes(id)||[...d.plan,...d.actual].some(b=>b.id===id));
+
+      if(exists){jsonCheck(!replace,'다른 기록과 ID가 겹칩니다. 새로운 ID를 사용하세요.');continue;}
+
+      if(type==='task'){
+        if(x.time)minute(x.time,23);
+        next.tasks[id]={id,title:str(x.title),dueDate:date||"",dueTime:x.time||null,keywordId:x.category?named(next.keywords,x.category):next.keywords[0].id,description:str(x.description,true),notes:str(x.notes,true),createdAt:now,updatedAt:now,resultStatus:'pending'};
+        const task=next.tasks[id];
+        if(x.startDate!=null){jsonCheck(revDateOK(x.startDate)&&x.startDate<=date,'시작일과 마감일을 확인하세요.');task.startDate=x.startDate;}
+        if(x.estimatedMinutes!=null){jsonCheck(Number.isSafeInteger(x.estimatedMinutes)&&x.estimatedMinutes>0,'예상 시간 오류');task.estimatedMinutes=x.estimatedMinutes;}
+        if(x.checklist!=null){jsonCheck(Array.isArray(x.checklist),'체크리스트 오류');task.checklist=x.checklist.map(v=>({text:str(v),done:false}));}
+        if(x.progress!=null){jsonCheck(['todo','doing','hold','done'].includes(x.progress),'상태 오류');task.progress=x.progress;if(x.progress==='done'){task.resultStatus='success';task.resultAt=now;}}
+        if(x.series7){const s=x.series7;jsonCheck(['daily','weekly-calendar','monthly-weekday'].includes(s.type)&&revDateOK(s.start)&&revDateOK(s.end)&&date>=s.start&&date<=s.end,'반복 범위 오류');Object.assign(task,{repeatType:s.type,seriesId:'ai_'+str(s.id),repeatStart:s.start,repeatEnd:s.end});}
+      }else if(type==='memo'){
+        const tags=x.tags??[];jsonCheck(Array.isArray(tags),'tags는 배열입니다.');
+        next.memos[id]={id,title:str(x.title,true),body:str(x.body),source:str(x.source,true),category:str(x.category,true),tags:tags.map(t=>named(next.memoTags,t)),processingStatus:'raw',createdAt:now,updatedAt:now};
+        if(x.taskIds!=null){jsonCheck(Array.isArray(x.taskIds),'관련 일정 배열 오류');const ids=[...new Set(x.taskIds.map(link))];Object.assign(next.memos[id],{taskIds:ids,taskId:ids[0]||''});}
+      }else if(type==='log'){
+        next.taskLogs[id]={id,date,title:str(x.title,true)||'실행 기록',text:str(x.text),at:now};
+        if(x.taskId)next.taskLogs[id].taskId=link(x.taskId);
+      }else if(type==='planning'){
+        jsonCheck(revDateOK(x.start)&&revDateOK(x.end)&&x.start<=x.end&&Array.isArray(x.order)&&x.order.length&&new Set(x.order).size===x.order.length,'기간 또는 순서 오류');
+        const ids=x.order.map(k=>ref(str(k))),judgments={};
+        for(const k of x.order){
+          jsonCheck(Object.hasOwn(next.tasks,ref(k)),'연결할 일정 없음: '+k);
+          const j=x.judgments?.[k]||{};
+          jsonCheck(j&&typeof j==='object'&&!Array.isArray(j),'판단 형식 오류');
+          for(const [key,v] of Object.entries(j)){
+            if(key==='reason'){str(v);continue;}
+            if(key==='after'){jsonCheck(ids.includes(ref(str(v)))&&ref(v)!==ref(k),'선행 일정 오류');continue;}
+            jsonCheck(['priority','alternative'].includes(key)&&[0,1,2,3].includes(v),'판단 값 오류');
+          }
+          judgments[ref(k)]={...j,...(j.after?{after:ref(j.after)}:{})};
+        }
+        next.plans[id]={...revNewPlan(),id,name:str(x.name),start:x.start,end:x.end,ids,order:ids,manual:true,judgments,updatedAt:now};
+      }else{
+        const day=next.dayPlans[date]??={startMinute:450,endMinute:1470,plan:[],actual:[],journal:''};
+        if(type==='journal'){day.journal=[day.journal,str(x.text)].filter(Boolean).join('\n');(day.journalIds??=[]).push(id);}
+        else{
+          const a=minute(x.start),b=minute(x.end);
+          jsonCheck(a%30===0&&b%30===0&&b>a&&b-a<=1440,'시간표는 30분 단위로 종료가 시작보다 늦어야 합니다.');
+          day[type].push(makeDayPlanBlock(type,str(x.title),a,b,str(x.notes,true),day.plan.find(t=>t.title===x.title)?.colorKey??day[type].length%DAY_PLAN_COLORS.length));
+          day[type].at(-1).id=id;
+          if(x.taskId)day[type].at(-1).taskId=link(x.taskId);
+          if(replace)jsonCheck(day.plan.slice(0,-1).every(v=>v.endMin<=a||v.startMin>=b),'하루 계획의 시간이 겹칩니다.');
+        }
+      }
+    }catch(e){throw Error((i+1)+'번째 항목: '+e.message);}
+  }
+  return next;
+
+}
 function revValidImport(raw){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('JSON 객체가 아닙니다.');
-  const x=raw.state||raw;if(!['tasks','memos','dayPlans','workBoard','weeklyTasks','plans'].some(k=>k in x))throw Error('CalendarAPP 백업 형식이 아닙니다.');
-  for(const key of ['tasks','memos','weeklyTasks','dayPlans','plans','taskLogs'])if(x[key]&&(typeof x[key]!=='object'||Array.isArray(x[key])))throw Error(`${key} 구조를 확인하세요.`);
-  for(const key of ['tasks','memos','weeklyTasks'])for(const [id,v] of Object.entries(x[key]||{})){if(!v||typeof v!=='object'||Array.isArray(v)||id==='__proto__'||id==='constructor')throw Error('잘못된 레코드');if(v.id&&v.id!==id)throw Error('레코드 ID가 일치하지 않습니다.');v.id=id;if(key==='tasks'&&(!revDateOK(v.dueDate)||typeof v.title!=='string'))throw Error('일정 날짜 또는 제목이 잘못되었습니다.');if(key==='memos'&&v.body!==undefined&&typeof v.body!=='string')throw Error('메모 원문 형식이 잘못되었습니다.');}
+  const x=raw.state||raw;
+  safeKeys(x);jsonCheck(typeof x==='object'&&Object.keys(jsonGroups).some(k=>k in x),'CalendarAPP 백업 형식이 아닙니다.');
+  if(x.settings?.memoCategories)jsonCheck(Array.isArray(x.settings.memoCategories)&&x.settings.memoCategories.every(v=>typeof v==='string'),'메모 분류 형식 오류');
+  for(const key of Object.keys(jsonGroups))if(key in x){
+    const array=['keywords','memoTags','orderOverride'].includes(key);
+    jsonCheck(x[key]&&typeof x[key]==='object'&&Array.isArray(x[key])===array,key+' 형식 오류');
+    if(['keywords','memoTags'].includes(key))for(const v of x[key])jsonCheck(typeof v?.name==='string'&&typeof v.id==='string',key+' 이름/ID 오류');
+  }
+  if(x.keywords)jsonCheck(x.keywords.length,'일정 분류가 비었습니다.');
+  for(const [date,d] of Object.entries(x.dayPlans||{})){
+    jsonCheck(revDateOK(date)&&d&&typeof d==='object'&&!Array.isArray(d),'시간표 날짜 오류');
+    for(const side of ['plan','actual']){
+      jsonCheck(Array.isArray(d[side]||[]),'시간표 형식 오류');
+      for(const b of d[side]||[])jsonCheck(typeof b?.id==='string'&&typeof b.title==='string'&&Number.isInteger(b.startMin)&&Number.isInteger(b.endMin)&&b.startMin>=0&&b.endMin<=2880&&b.endMin>b.startMin,'시간표 블록 오류');
+    }
+    for(const k of ['startMinute','endMinute'])if(k in d)jsonCheck(Number.isInteger(d[k])&&d[k]>=0&&d[k]<=2880,'시간 범위 오류');
+  }
+  for(const [id,p] of Object.entries(x.plans||{}))jsonCheck(p?.id===id&&Array.isArray(p.ids)&&Array.isArray(p.order)&&p.judgments&&revDateOK(p.start)&&revDateOK(p.end),'Planning 형식 오류');
+  for(const v of Object.values(x.taskLogs||{}))jsonCheck(revDateOK(v?.date)&&typeof v.text==='string','실행 기록 오류');
+  for(const t of Object.values(x.tasks||{})){
+    if(t?.startDate)jsonCheck(revDateOK(t.startDate)&&t.startDate<=t.dueDate,'기간 일정 오류');
+    if(t?.checklist!=null)jsonCheck(Array.isArray(t.checklist)&&t.checklist.every(c=>typeof c?.text==='string'),'체크리스트 오류');
+  }
+  for(const m of Object.values(x.memos||{}))if(m?.taskIds!=null)jsonCheck(Array.isArray(m.taskIds)&&m.taskIds.every(id=>typeof id==='string'),'메모 연결 오류');
+  for(const key of ['tasks','memos','weeklyTasks'])for(const [id,v] of Object.entries(x[key]||{})){if(!v||typeof v!=='object'||Array.isArray(v)||id==='__proto__'||id==='constructor')throw Error('잘못된 레코드');if(v.id&&v.id!==id)throw Error('레코드 ID가 일치하지 않습니다.');v.id=id;if(key==='tasks'&&(v.dueDate!==''&&!revDateOK(v.dueDate)||typeof v.title!=='string'))throw Error('일정 날짜 또는 제목이 잘못되었습니다.');if(key==='memos'&&v.body!==undefined&&typeof v.body!=='string')throw Error('메모 원문 형식이 잘못되었습니다.');}
   return x;
 }
 function revImportPreview(raw){
-  let incoming;try{incoming=revValidImport(revClone(raw));}catch(e){return alert('가져오기 실패: '+e.message);}
-  const groups=['tasks','weeklyTasks','weeklyLogs','dayPlans','memos','plans','taskLogs','workBoard','keywords','memoTags'];
-  revOpen('백업 가져오기',`<p>가져올 항목을 선택하세요. 전체 교체 시 현재 데이터 백업을 먼저 다운로드합니다.</p><div class="revForm">${groups.filter(k=>incoming[k]).map(k=>`<label><span><input type="checkbox" data-import-group="${k}" checked> ${({tasks:'일정',weeklyTasks:'이전 주간 루틴',weeklyLogs:'주간 수행 기록',dayPlans:'하루 시간표·회고',memos:'메모',plans:'Planning 계획',taskLogs:'실행 기록',workBoard:'이전 작업 보드',keywords:'일정 분류',memoTags:'메모 태그'})[k]} (${Object.keys(incoming[k]).length})</span></label>`).join('')}<label>같은 ID 충돌 시<select class="input" id="revConflict"><option value="local">현재 데이터 유지</option><option value="incoming">가져온 데이터 사용</option></select></label><div class="revRow"><button class="btn primary" id="revMerge">선택 병합</button><button class="btn danger" id="revReplace">전체 교체</button></div></div>`);
-  $('#revMerge').onclick=()=>{const overwrite=$('#revConflict').value==='incoming';if(overwrite&&!confirm('같은 ID의 현재 데이터를 가져온 값으로 덮어쓸까요?'))return;revDownload(`REV2-before-merge-${revToday()}.json`,JSON.stringify(state,null,2));for(const c of $$('[data-import-group]:checked')){
-    const k=c.dataset.importGroup,a=state[k],b=incoming[k];if(k==='workBoard'){state[k] ||= {items:[],logs:[]};for(const sub of ['items','logs']){const map=new Map((state[k][sub]||[]).map(v=>[v.id,v]));for(const v of b[sub]||[])if(overwrite||!map.has(v.id))map.set(v.id,v);state[k][sub]=[...map.values()];}}
-    else if(Array.isArray(b)){const map=new Map((a||[]).map(v=>[v.id,v]));for(const v of b)if(overwrite||!map.has(v.id))map.set(v.id,v);state[k]=[...map.values()];}
-    else state[k]=overwrite?{...a,...b}:{...b,...a};
-  }state=normalize(state);revDefaults();revClose();revFillTask();revMemoReset();revStore();};
-  $('#revReplace').onclick=()=>{if(!confirm('현재 REV2 전체 데이터를 이 파일로 교체할까요? 선택 체크박스와 관계없이 전체 교체됩니다.'))return;revDownload(`REV2-before-replace-${revToday()}.json`,JSON.stringify(state,null,2));state=normalize(incoming);revDefaults();revPlan=revNewPlan();revDirty=false;revSyncPlanFields();revClose();revFillTask();revMemoReset();revStore();};
+  let incoming;
+  try{safeKeys(raw);const expected=$('#jsonText')?.dataset.day;
+    if(expected&&$('#revDialog').open)jsonCheck(raw?.replacePlanDate===expected,'선택한 날짜의 하루 계획만 가져올 수 있습니다: '+expected);
+    if(raw?.format||Array.isArray(raw?.items))return aiPreview(raw);incoming=revValidImport(revClone(raw));}catch(e){return alert('가져오기 실패: '+e.message);}
+  const groups=Object.keys(jsonGroups);
+  const full=['tasks','dayPlans','keywords','memos','settings','ui','meta'].every(k=>k in incoming);
+  revOpen('백업 가져오기','<div class="revForm"><label><span><input type="checkbox" id="allGroups"> 전체 선택</span></label>'+groups.filter(k=>k in incoming).map(k=>'<label><span><input type="checkbox" data-import-group="'+k+'" checked> '+jsonGroups[k]+' ('+Object.keys(incoming[k]).length+')</span></label>').join('')+'<label>같은 ID 충돌 시<select class="input" id="revConflict"><option value="local">현재 데이터 유지</option><option value="incoming">가져온 데이터 사용</option></select></label><div class="revRow"><button class="btn primary" id="revMerge">선택 병합</button>'+(full?'<button class="btn danger" id="revReplace">전체 교체</button>':'')+'</div></div>');checkAll('#allGroups','[data-import-group]');
+  $('#revMerge').onclick=()=>{
+    try{
+      const overwrite=$('#revConflict').value==='incoming',next=revClone(state);if(!$$('[data-import-group]:checked').length)return;if(overwrite&&!confirm('선택한 항목의 동일 ID 기록을 교체할까요?'))return;
+      const combine=(a,b)=>overwrite?{...a,...b}:{...b,...a};
+      const list=(a=[],b=[])=>{const map=new Map(a.map(v=>[v.id,v]));for(const v of b)if(overwrite||!map.has(v.id))map.set(v.id,v);return [...map.values()];};
+      for(const c of $$('[data-import-group]:checked')){
+        const k=c.dataset.importGroup,a=next[k],b=incoming[k];
+        if(k==='workBoard'){next[k]=combine(a,b);for(const sub of ['items','logs'])next[k][sub]=list(a?.[sub],b[sub]);}
+        else if(k==='orderOverride')next[k]=overwrite?b:[...new Set([...(a||[]),...b])];
+        else if(Array.isArray(b))next[k]=list(a,b);
+        else if(k==='dayPlans'||k==='weeklyLogs'){
+          for(const [key,v] of Object.entries(b)){
+            const old=a[key];a[key]=combine(old,v);
+            if(old&&k==='dayPlans'){
+              for(const side of ['plan','actual'])a[key][side]=list(old[side],v[side]);
+              if(!overwrite&&!old.journal)a[key].journal=v.journal||'';
+            }
+          }
+        }else next[k]=combine(a,b);
+      }
+      jsonBackup('before-merge');saveBatch(next,'백업 병합');
+    }catch(e){alert('병합 실패: '+e.message);}
+  };
+  if(full)$('#revReplace').onclick=()=>{
+    if(!confirm('선택 항목과 무관하게 전체 백업으로 교체할까요?'))return;
+    try{jsonBackup('before-replace');saveBatch(incoming,'전체 복원');revPlan=revNewPlan();revDirty=false;revSyncPlanFields();revFillTask();revMemoReset();revRender();}catch(e){alert('교체 실패: '+e.message);}
+  };
 }
 function revLegacyList(){
   const work=state.workBoard||{items:[],logs:[]};const rows=[...Object.values(state.weeklyTasks||{}).map(t=>({...t,_source:'weekly',_start:t.startDate})),...(work.items||[]).map(t=>({...t,_source:'work',_start:t.due}))];
@@ -1992,9 +2359,14 @@ function revShowStats(){
   $$('[data-stat-task]').forEach(b=>b.onclick=()=>revTaskDetail(b.dataset.statTask));$$('[data-weekly-detail]').forEach(b=>b.onclick=()=>{revClose();openWeeklyTask(b.dataset.weeklyDetail);});
 }
 function revRender(){
-  revDefaults();document.body.classList.toggle('revLight',state.settings.revTheme==='light');$('#revTheme').value=state.settings.revTheme||'dark';
+  revDefaults();document.body.classList.toggle('revLight',state.settings.revTheme==='light');
   ['Calendar','Planning','Memo','Settings'].forEach(t=>$('#rev'+t+'Page').hidden=t!==revTab);$$('[data-rev-tab]').forEach(b=>b.classList.toggle('active',b.dataset.revTab===revTab));
+  const summary5=names=>names.slice(0,3).join(', ')+(names.length>3?' 등':'');
+  $('#taskCats5').textContent=summary5(state.keywords.map(x=>x.name));
+  $('#memoCats5').textContent=summary5([...new Set([...(state.settings.memoCategories||[]),...Object.values(state.memos).map(m=>m.category).filter(Boolean)])])||'등록된 분류 없음';
   revCalendarRender();revPlanningRender();revMemoRender();$('#revSaved').textContent='마지막 저장: '+fmt(state.meta.lastSavedAt);
+  const recent=historyItems()[0];
+  if(recent)$('#revSaved').textContent='최근 가져오기　'+fmt(recent.at)+' · '+recent.label+(recent.undone?' (취소됨)':'');
   r2Sync();
   $('#revSyncStatus').textContent=(user?`로그인: ${user.email||user.displayName} · `:'오프라인 · ')+(window.revCloudMessage||'로컬 저장');
 }
@@ -2007,16 +2379,16 @@ $('#revJournal').onclick=()=>{const day=ensureDayPlan(revDate);revOpen(dayPlanDa
 $('#revQuickLog').onsubmit=e=>{e.preventDefault();const text=$('#revQuickText').value.trim();if(!text)return;const id=uid();state.taskLogs[id]={id,title:'실행 기록',text,date:revDate,at:new Date().toISOString()};$('#revQuickText').value='';revStore();};$('#revStats').onclick=revShowStats;
 $$('[data-matrix]').forEach(b=>b.onclick=()=>{revMatrix=b.dataset.matrix;revSelected=null;revPlanningRender();});
 $('#pUnclassify').onclick=()=>{if(revSelected)revPlace(revSelected,null);};
-$('#pLoad').onclick=()=>{const start=$('#pStart').value,end=$('#pEnd').value,category=$('#pCategory').value;if(!revDateOK(start)||!revDateOK(end)||start>end)return alert('검토 기간을 확인하세요.');if(revPlan.ids.length&&!confirm('검토 대상을 갱신할까요? 유지되는 일정의 판단과 수동 순서는 보존됩니다.'))return;const ids=Object.values(state.tasks).filter(t=>!revDone(t)&&(!category||t.keywordId===category)&&(t.dueDate>=start&&t.dueDate<=end||$('#pOverdue').checked&&t.dueDate<start)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).map(t=>t.id);revPlan.start=start;revPlan.end=end;revPlan.category=category;revPlan.ids=ids;revPlan.order=[...revPlan.order.filter(id=>ids.includes(id)),...ids.filter(id=>!revPlan.order.includes(id))];revPlanChanged();};
+$('#pLoad').onclick=()=>{const start=$('#pStart').value,end=$('#pEnd').value,category=$('#pCategory').value;if(!revDateOK(start)||!revDateOK(end)||start>end)return alert('검토 기간을 확인하세요.');if(revPlan.ids.length&&!confirm('검토 대상을 갱신할까요? 유지되는 일정의 판단과 수동 순서는 보존됩니다.'))return;const ids=Object.values(state.tasks).filter(t=>!revDone(t)&&(!category||t.keywordId===category)&&(!t.dueDate||t.dueDate>=start&&(t.startDate||t.dueDate)<=end||$('#pOverdue').checked&&t.dueDate<start)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).map(t=>t.id);revPlan.start=start;revPlan.end=end;revPlan.category=category;revPlan.ids=ids;revPlan.order=[...revPlan.order.filter(id=>ids.includes(id)),...ids.filter(id=>!revPlan.order.includes(id))];revPlanChanged();};
 $('#pName').oninput=()=>{revDirty=true;revPlan.confirmed=false;$('#pStatus').textContent='저장 전';};
 $$('[data-period]').forEach(b=>b.onclick=()=>{const d=new Date(),start=new Date(d.getFullYear(),d.getMonth(),d.getDate());let end;if(b.dataset.period==='week'){start.setDate(start.getDate()-((start.getDay()+6)%7));end=addDays(start,6);}else if(b.dataset.period==='month'){start.setDate(1);end=new Date(d.getFullYear(),d.getMonth()+1,0);}else end=new Date(d.getFullYear(),d.getMonth()+3,d.getDate());$('#pStart').value=toISO(start);$('#pEnd').value=toISO(end);});
-$('#pSave').onclick=()=>revSavePlan(false);$('#pConfirm').onclick=()=>revSavePlan(true);$('#pReapply').onclick=()=>{if(revPlan.manual&&!confirm('수동 순서를 판단 기준으로 다시 정렬할까요?'))return;revPlan.manual=false;revPlanChanged();};
+$('#pSave').onclick=()=>revSavePlan(false);$('#pConfirm').onclick=()=>revSavePlan(true);
 $('#pNew').onclick=()=>{if(revDirty&&!confirm('저장하지 않은 계획을 닫을까요?'))return;revPlan=revNewPlan();revDirty=false;revSyncPlanFields();revPlanningRender();};
-$('#pLoadSaved').onclick=()=>{revOpen('저장된 계획',Object.values(state.plans).map(p=>`<div class="revLog"><strong>${esc(p.name)}</strong> · ${esc(p.start)} ~ ${esc(p.end)} · ${p.confirmed?'확정':'초안'} <button class="btn" data-plan-load="${esc(p.id)}">열기</button><button class="btn danger" data-plan-delete="${esc(p.id)}">삭제</button></div>`).join('')||'<p>저장된 계획이 없습니다.</p>');$$('[data-plan-load]').forEach(b=>b.onclick=()=>{if(revDirty&&!confirm('현재 저장하지 않은 계획을 닫을까요?'))return;revPlan=revClone(state.plans[b.dataset.planLoad]);revDirty=false;revSyncPlanFields();revClose();revPlanningRender();});$$('[data-plan-delete]').forEach(b=>b.onclick=()=>{if(!confirm('저장된 계획만 삭제할까요? 원본 일정은 유지됩니다.'))return;delete state.plans[b.dataset.planDelete];revClose();revStore();});};
+$('#pLoadSaved').onclick=()=>{revOpen('저장된 계획',Object.values(state.plans).map(p=>`<div class="revLog"><strong>${esc(p.name)}</strong> · ${esc(p.start)} ~ ${esc(p.end)} · ${p.confirmed?'확정':'초안'} <button class="btn" data-plan-load="${esc(p.id)}">열기</button><button class="btn danger" data-plan-delete="${esc(p.id)}">삭제</button></div>`).join('')||'<p>저장된 계획이 없습니다.</p>');$$('[data-plan-load]').forEach(b=>b.onclick=()=>{if(revDirty&&!confirm('현재 저장하지 않은 계획을 닫을까요?'))return;revPlan=revClone(state.plans[b.dataset.planLoad]);revSelected=null;revDirty=false;revSyncPlanFields();revClose();revPlanningRender();});$$('[data-plan-delete]').forEach(b=>b.onclick=()=>{if(!confirm('저장된 계획만 삭제할까요? 원본 일정은 유지됩니다.'))return;delete state.plans[b.dataset.planDelete];revClose();revStore();});};
 $('#mForm').onsubmit=e=>{e.preventDefault();const body=$('#mBody').value;if(!body.trim())return;const id=revMemoId||uid(),old=state.memos[id]||{},now=new Date().toISOString();state.memos[id]={...old,id,title:$('#mTitle').value,body,source:$('#mSource').value,category:$('#mCategory').value,tags:$$('#mTags input:checked').map(t=>t.value),createdAt:old.createdAt||now,updatedAt:now,processingStatus:old.processingStatus||'raw'};revMemoReset();revStore();};$('#mReset').onclick=()=>revMemoReset();$('#mDelete').onclick=()=>{if(!revMemoId||!confirm('메모를 삭제할까요?'))return;delete state.memos[revMemoId];revMemoReset();revStore();};
 ['mSearch','mDate','mFilterCategory','mStatus'].forEach(id=>$('#'+id).addEventListener(id==='mSearch'?'input':'change',revMemoRender));$('#mSelectAll').onclick=()=>{revMemoRows().forEach(m=>revSelectedMemos.add(m.id));revMemoRender();};$('#mSelectRaw').onclick=()=>{revSelectedMemos=new Set(revMemoRows().filter(m=>revMemoStatus(m)==='raw').map(m=>m.id));revMemoRender();};$('#mClear').onclick=()=>{revSelectedMemos.clear();revMemoRender();};$('#mMarkdown').onclick=()=>revExportMemos('md');$('#mCopy').onclick=()=>revExportMemos('copy');$('#mJson').onclick=()=>revExportMemos('json');$('#mApplyStatus').onclick=()=>{if(!revSelectedMemos.size)return alert('메모를 선택하세요.');revSelectedMemos.forEach(id=>{state.memos[id].processingStatus=$('#mBulkStatus').value;});revStore();};
 $('#revCategories').onclick=()=>{renderKeys();show($('#catModal'));};$('#revTags').onclick=()=>{renderMemoTagAdmin();show($('#memoTagModal'));};$('#btnMemoTagDone').addEventListener('click',()=>revMemoReset(revMemoId));$('#btnCloseMemoTag').addEventListener('click',()=>revMemoReset(revMemoId));
-$('#revTheme').onchange=()=>{state.settings.revTheme=$('#revTheme').value;revStore();};$('#revBackup').onclick=()=>revDownload(`CalendarAPP-REV2-${revToday()}.json`,JSON.stringify(state,null,2));$('#revImport').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{revImportPreview(JSON.parse(await file.text()));}catch(err){alert('JSON 읽기 실패: '+err.message);}e.target.value='';};$('#revLegacyLocal').onclick=()=>{const raw=localStorage.getItem('calendarApp.v14.workflow');if(!raw)return alert('같은 브라우저의 이전 로컬 기록이 없습니다. 이전 앱에서 JSON 백업을 내보내 가져오세요.');try{revImportPreview(JSON.parse(raw));}catch(e){alert('이전 기록 읽기 실패');}};$('#revLegacyRecords').onclick=revLegacyList;
+$('#revBackup').onclick=()=>revDownload(`CalendarAPP-REV7-${revToday()}.json`,JSON.stringify(state,null,2));$('#revImport').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{revImportPreview(JSON.parse(await file.text()));}catch(err){alert('JSON 읽기 실패: '+err.message);}e.target.value='';};$('#revLegacyLocal').onclick=()=>{const raw=localStorage.getItem('calendarApp.v14.workflow');if(!raw)return alert('같은 브라우저의 이전 로컬 기록이 없습니다. 이전 앱에서 JSON 백업을 내보내 가져오세요.');try{revImportPreview(JSON.parse(raw));}catch(e){alert('이전 기록 읽기 실패');}};$('#revLegacyRecords').onclick=revLegacyList;
 $('#revLoadOldCloud').onclick=async()=>{if(!db||!user)return alert('Firebase 설정 후 로그인하세요.');try{let cfg;try{cfg=JSON.parse(localStorage.getItem('calendarApp.cloudCfg.v14')||'null');}catch(e){}const path=prompt('이전 버전 문서 경로',cfg?.cloudPath||'planner/main');if(!path)return;if(!/^[\w-]+\/[\w-]+$/.test(path))return alert('collection/document 형식을 입력하세요.');const [col,id]=path.split('/');const snap=await getDoc(doc(db,'users',user.uid,col,id));if(!snap.exists())return alert('기존 문서를 찾을 수 없습니다.');revImportPreview(snap.data().state);}catch(e){alert('가져오기 실패: '+e.message);}};
 window.addEventListener('beforeunload',e=>{if(revDirty){e.preventDefault();e.returnValue='';}});
 revSyncPlanFields();revFillTask();revMemoReset();
@@ -2083,7 +2455,7 @@ function r2ManageOpen(kind){
   $('#r2ManageAdd').onsubmit=e=>{e.preventDefault();const name=$('#r2NewName').value.trim();if(!name)return;if(list.some(x=>x.name.toLowerCase()===name.toLowerCase()))return alert('같은 이름이 있습니다.');if(kind==='task'){const k={id:uid(),name,colorName:$('#r2NewColor').value};state.keywords.push(k);$('#rCategory').innerHTML=revOptions(k.id);}else if(kind==='tag'){state.memoTags.push({id:uid(),name});}else{state.settings.memoCategories.push(name);$('#mCategory').value=name;}revStore();r2ManageOpen(kind);$('#r2NewName').focus();};
   r2Manage.querySelectorAll('[data-manage-index]').forEach(row=>{
     const item=list[Number(row.dataset.manageIndex)];if(kind==='task')row.querySelector('[data-color]').value=item.colorName||'gray';
-    row.querySelector('[data-rename]').onclick=()=>{const name=row.querySelector('[data-name]').value.trim();if(!name)return;if(list.some(x=>x.id!==item.id&&x.name.toLowerCase()===name.toLowerCase()))return alert('같은 이름이 있습니다.');if(kind==='memo'){state.settings.memoCategories=categories.map(c=>c===item.name?name:c);Object.values(state.memos).forEach(m=>{if((m.category||m.type)===item.name)m.category=name;});if($('#mCategory').value===item.name)$('#mCategory').value=name;}else{item.name=name;if(kind==='task')item.colorName=row.querySelector('[data-color]').value;}revStore();r2ManageOpen(kind);};
+    row.querySelector('[data-rename]').onclick=()=>{const name=row.querySelector('[data-name]').value.trim();if(!name)return;if(list.some(x=>x.id!==item.id&&x.name.toLowerCase()===name.toLowerCase()))return alert('같은 이름이 있습니다.');if(kind==='memo'){const node=state.settings.memoNodes?.find(n=>n.name===item.name);if(node)node.name=name;state.settings.memoCategories=categories.map(c=>c===item.name?name:c);Object.values(state.memos).forEach(m=>{if((m.category||m.type)===item.name)m.category=name;});if($('#mCategory').value===item.name)$('#mCategory').value=name;}else{item.name=name;if(kind==='task')item.colorName=row.querySelector('[data-color]').value;}revStore();r2ManageOpen(kind);};
     row.querySelector('[data-delete]').onclick=()=>{if(kind==='task'&&state.keywords.length===1)return alert('일정 분류는 최소 한 개가 필요합니다.');if(!confirm('이 분류를 삭제할까요? 일정과 메모 자체는 보존됩니다.'))return;
       if(kind==='task'){state.keywords=state.keywords.filter(k=>k.id!==item.id);const fallback=state.keywords[0].id;Object.values(state.tasks).concat(Object.values(state.weeklyTasks)).forEach(t=>{if(t.keywordId===item.id)t.keywordId=fallback;});if($('#rCategory').value===item.id)$('#rCategory').value=fallback;if(revPlan.category===item.id){revPlan.category='';$('#pCategory').value='';}}
       else if(kind==='tag'){state.memoTags=state.memoTags.filter(t=>t.id!==item.id);Object.values(state.memos).forEach(m=>m.tags=(m.tags||[]).filter(id=>id!==item.id));}
@@ -2098,15 +2470,15 @@ r2ManagerButton('rCategory','+ 분류','task');r2ManagerButton('mCategory','+ �
 const r2TagButton=document.createElement('button');r2TagButton.className='btn small';r2TagButton.type='button';r2TagButton.textContent='+ 태그 / 관리';r2TagButton.onclick=()=>r2ManageOpen('tag');$('#mTags').before(r2TagButton);
 $('#revCategories').onclick=()=>r2ManageOpen('task');$('#revTags').onclick=()=>r2ManageOpen('tag');
 function r2Switcher(id,parent,values,onChange){const el=document.createElement('div');el.id=id;el.className='r2MobileSwitch';el.innerHTML=values.map(([v,label])=>`<button type="button" class="btn" data-view="${v}">${label}</button>`).join('');parent.before(el);el.querySelectorAll('button').forEach(b=>b.onclick=()=>onChange(b.dataset.view));return el;}
-r2Switcher('r2PlanningSwitch',$('.revPlanLayout'),[['list','업무 목록'],['matrix','판단 매트릭스'],['order','실행 순서']],v=>{r2PlanningView=v;r2Sync();});
+r2Switcher('r2PlanningSwitch',$('.revPlanLayout'),[['list','업무 목록'],['matrix','판단 기준'],['order','실행 순서']],v=>{r2PlanningView=v;r2Sync();});
 r2Switcher('r2DailySwitch',$('.dayPlanBoard'),[['plan','계획'],['actual','실제'],['compare','비교']],v=>{r2DailyView=v;r2Sync();});
 state.settings.rev2Layout ||= {calendar:60,left:23,right:23};
 function r2Splitter(parent,type){const el=document.createElement('button');el.type='button';el.className='r2Splitter';el.dataset.split=type;el.setAttribute('aria-label','영역 너비 조절 (방향키 사용 가능)');parent.append(el);let dragging=false;
-  const update=x=>{const r=parent.getBoundingClientRect(),pct=(x-r.left)/r.width*100,layout=state.settings.rev2Layout;if(type==='calendar')layout.calendar=Math.max(40,Math.min(70,pct));if(type==='left')layout.left=Math.max(18,Math.min(32,pct));if(type==='right')layout.right=Math.max(18,Math.min(32,100-pct));r2Layout();};
+  const update=x=>{const r=parent.getBoundingClientRect(),pct=(x-r.left)/r.width*100,layout=state.settings.rev2Layout;if(type==='calendar')layout.calendar=Math.max(40,Math.min(70,pct));if(type==='left')layout.left=Math.max(18,Math.min(26,pct));if(type==='right')layout.compareWidth=Math.max(28,Math.min(42,100-pct));r2Layout();};
   el.onpointerdown=e=>{dragging=true;el.setPointerCapture(e.pointerId);e.preventDefault();};el.onpointermove=e=>{if(dragging)update(e.clientX);};el.onpointerup=()=>{if(!dragging)return;dragging=false;revStore();};el.onpointercancel=()=>{dragging=false;};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const r=el.getBoundingClientRect();update(r.left+r.width/2+(e.key==='ArrowLeft'?-12:12));revStore();};
 }
 r2Splitter($('.revCalendarLayout'),'calendar');r2Splitter($('.revPlanLayout'),'left');r2Splitter($('.revPlanLayout'),'right');
-function r2Layout(){const l=state.settings.rev2Layout||{calendar:60,left:23,right:23};const c=$('.revCalendarLayout'),p=$('.revPlanLayout');c.style.setProperty('--r2-calendar',l.calendar+'%');p.style.setProperty('--r2-left',l.left+'%');p.style.setProperty('--r2-right',l.right+'%');c.querySelector('.r2Splitter').style.left=`calc(${l.calendar}% + 1px)`;p.querySelector('[data-split=left]').style.left=`calc(${l.left}% + 1px)`;p.querySelector('[data-split=right]').style.right=`calc(${l.right}% + 1px)`;}
+function r2Layout(){const l=state.settings.rev2Layout||{calendar:60,left:23,right:23};const c=$('.revCalendarLayout'),p=$('.revPlanLayout');c.style.setProperty('--r2-calendar',l.calendar+'%');p.style.setProperty('--r2-left',Math.min(26,l.left)+'%');p.style.setProperty('--r2-right',(l.compareWidth||34)+'%');c.querySelector('.r2Splitter').style.left=`calc(${l.calendar}% + 1px)`;p.querySelector('[data-split=left]').style.left=`calc(${Math.min(26,l.left)}% + 1px)`;p.querySelector('[data-split=right]').style.right=`calc(${l.compareWidth||34}% + 1px)`;}
 function r2BindTimeline(){
   const model=ensureDayPlan(state.ui.dayPlanDate),range=dayPlanRange();
   for(const side of ['plan','actual']){
@@ -2138,6 +2510,641 @@ function r2Sync(){
   const selected=new Set($$('#mTags input:checked').map(c=>c.value));$('#mTags').innerHTML=state.memoTags.map(t=>`<label class="revMuted"><input type="checkbox" value="${esc(t.id)}" ${selected.has(t.id)?'checked':''}>${esc(t.name)}</label>`).join('');
   const categories=[...new Set([...(state.settings.memoCategories||[]),...Object.values(state.memos).map(m=>m.category||m.type||'').filter(Boolean)])];$('#mCategories').innerHTML=categories.map(c=>`<option value="${esc(c)}"></option>`).join('');r2BindTimeline();
 }
+const syncNotice=document.createElement('button');
+syncNotice.id='syncNotice';syncNotice.hidden=true;syncNotice.className='btn small';
+syncNotice.textContent='동기화 검토';syncNotice.onclick=()=>$('#syncReview').click();
+r2MenuButton.after(syncNotice);
+r2Style.textContent+=' .revHeader:has(#syncNotice:not([hidden])) .revBrand{display:none}';
+r2Style.textContent+=`
+#revApp .revCard{display:flex;align-items:center;gap:6px;padding:9px 10px;flex-wrap:wrap;min-width:0}
+#revApp .revCard small{flex:0 0 100%;margin:0}
+#revApp .revCard .revTouchHandle{display:inline-block;color:var(--r2-muted);cursor:grab;touch-action:none;font-size:19px;padding:3px}
+#revApp .vTitle,.memoItem{font:inherit;text-align:left;cursor:pointer;color:var(--r2-text);background:none;border:0;overflow-wrap:anywhere}
+#revApp .vTitle{font-size:16px;font-weight:650;padding:4px 0;flex:1;min-width:65px}
+.vTitle:hover{text-decoration:underline}
+.memoItem{display:block;width:100%;border-bottom:1px solid var(--r2-line);padding:17px 8px}
+.memoItem:hover,.why4{background:var(--r2-selected);border-radius:10px}
+.memoItem small{float:right;color:var(--r2-muted)}.memoItem div{margin-top:8px}
+.why4{padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.importRow{display:grid;grid-template-columns:24px 88px minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 0;border-top:1px solid var(--r2-line);overflow-wrap:anywhere}
+.importRow .revMuted{white-space:pre-wrap;max-height:160px;overflow:auto}
+.importFoot{position:sticky;bottom:0;padding:14px 0;background:var(--r2-surface);justify-content:space-between}
+#revDialog input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+#revApp label:has(>#noDue){display:flex;align-items:center;gap:8px}
+#revApp #noDue{width:18px;height:18px;margin:0}
+#revSettingsPage hr{width:100%;border:0;border-top:1px solid var(--r2-line);margin:22px 0}
+#revSettingsPage .revPanel{padding:clamp(16px,2vw,30px)}
+#revSettingsPage h3{font-size:16px;margin:18px 0 12px}
+#dataIn,#dataOut{padding:18px;text-align:left;font-size:17px}
+#revSettingsPage .revSettings{align-items:start}
+#revMemoPage .revToolbar input,#revMemoPage .revToolbar select{flex:1}
+#revMemoPage .revPanel{min-width:0}
+@media(min-width:851px){#revMemoPage .revMemoLayout{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.importRow{grid-template-columns:22px 1fr auto;gap:6px}.importRow>div{grid-row:2;grid-column:2/-1}.revHeading>.revRow{flex-wrap:wrap}#revMemoPage .revToolbar>*{flex-basis:100%!important}}
+`;
+function checkAll(master,selector,changed=()=>{}){
+  const all=$(master),boxes=$$(selector).filter(c=>!c.disabled);
+  const sync=()=>{
+    const n=boxes.filter(c=>c.checked).length;
+    all.disabled=!boxes.length;all.checked=!!n&&n===boxes.length;all.indeterminate=n>0&&n<boxes.length;changed();
+  };
+  all.onchange=()=>{for(const b of boxes)b.checked=all.checked;sync();};
+  boxes.forEach(b=>b.onchange=sync);sync();
+}
+function historyKey(){return STORAGE_KEY+'.imports.'+JSON.stringify([user?.uid||'local',cloudPath]);}
+function historyItems(){return JSON.parse(localStorage.getItem(historyKey())||'[]');}
+function saveBatch(next,label){
+  const k=historyKey(),h=historyItems(),id=uid(),undo=k+'.undo';
+  const before=JSON.stringify(state);
+  // Keep rollback local to this browser. Do not upload backup copies to Firestore.
+  const last=JSON.parse(localStorage.getItem(undo)||'null');
+  const older=last?.id&&last.id===state.meta.batch&&last.after===syncContent(state)
+    ?[{id:last.id,before:last.before},...(last.older||[])].slice(0,2):[];
+  while(true){
+    try{localStorage.setItem(undo,JSON.stringify({id,before,older,after:syncContent(next)}));break;}
+    catch(e){if(!older.length)throw e;older.pop();}
+  }
+  next.meta||={};next.meta.batch=id;
+  applyJSON(next);
+  try{
+    localStorage.setItem(k,JSON.stringify([{id,label,at:new Date().toISOString()},...h].slice(0,25)));
+    localStorage.setItem(undo,JSON.stringify({id,before,after:syncContent(state),older}));
+  }catch{toast('저장됨 · 브라우저 저장 공간 부족으로 실행 취소 불가');}
+}
+$('#history4').onclick=()=>{
+  const h=historyItems(),key=historyKey(),undo=JSON.parse(localStorage.getItem(key+'.undo')||'null');
+  revOpen('이 기기의 가져오기 기록',h.map((a,i)=>'<div class="revLog">'+esc(fmt(a.at))+' · '+esc(a.label)+(a.undone?' · 취소됨':undo?.id===a.id?'<button class="btn" id="undo4">가져오기 취소</button>':'')+'</div>').join('')||'아직 가져온 기록이 없습니다.');
+  if($('#undo4'))$('#undo4').onclick=()=>{
+    if(key!==historyKey()||state.meta.batch!==undo.id||syncContent(state)!==undo.after)return alert('이후 변경된 기록이 있어 되돌리지 않았습니다.');
+    if(!confirm('이번 가져오기 전체를 취소할까요?'))return;
+    applyJSON(JSON.parse(undo.before));h.find(a=>a.id===undo.id).undone=true;localStorage.setItem(key,JSON.stringify(h));
+    const [prev,...older]=undo.older||[];
+    if(prev)localStorage.setItem(key+'.undo',JSON.stringify({...prev,older,after:syncContent(state)}));else localStorage.removeItem(key+'.undo');
+    revRender();
+  };
+};
+function editFields6(x,i){
+  const labels={title:'제목',name:'계획명',date:'날짜',time:'시간',start:'시작',end:'종료',body:'내용',text:'기록',notes:'메모',description:'설명',source:'출처',category:'분류'};
+  const fields=Object.keys(labels).filter(k=>Object.hasOwn(x,k)||(x.type==='task'&&x.action!=='update'&&['date','time','category'].includes(k)));
+  return '<details class="adjust6"><summary>내용 수정</summary><div class="edit6">'+fields.map(k=>{
+    const type=k==='date'||x.type==='planning'&&['start','end'].includes(k)?'date':k==='time'?'time':'text';
+    const attr=' data-row="'+i+'" data-field="'+k+'" class="input"';
+    const value=esc(x[k]??'');
+    return '<label>'+labels[k]+(['body','text','notes','description'].includes(k)?'<textarea'+attr+'>'+value+'</textarea>':'<input'+attr+' type="'+type+'" value="'+value+'">')+'</label>';
+  }).join('')+'</div></details>';
+}
+function aiPreview(raw,keep=null){
+  raw=expandSeries7(raw);
+  const replacement=raw.replacePlanDate;
+  compileItems(raw);
+  const initial=JSON.stringify(state),owner=historyKey(),names={task:'일정',memo:'메모',log:'실행 기록',journal:'회고',plan:'계획',actual:'실제',planning:'Planning'};
+  const taken=new Set([...Object.keys(state.tasks),...Object.keys(state.memos),...Object.keys(state.taskLogs),...Object.keys(state.plans)]);
+  for(const day of Object.values(state.dayPlans))for(const id of [...(day.journalIds||[]),...day.plan.map(b=>b.id),...day.actual.map(b=>b.id)])taken.add(id);
+  const newCats=new Set();
+  const fold=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  const signatures=new Set([...Object.values(state.tasks).map(t=>'task:'+t.dueDate+':'+fold(t.title)),...Object.values(state.memos).map(m=>'memo:'+fold(m.body))]);
+  const rows=raw.items.map((x,i)=>{
+    const edit=x.action==='update',dup=!replacement&&!edit&&taken.has('ai_'+x.id);
+    if(!dup&&x.type==='task'&&x.category&&!state.keywords.some(k=>k.name===x.category))newCats.add(x.category);
+    const old=edit?(x.type==='task'?state.tasks:state.memos)[x.targetId]:null;
+    const key=x.type==='task'?'task:'+(x.date||'')+':'+fold(x.title):x.type==='memo'?'memo:'+fold(x.body):null;
+    const similar=!edit&&!dup&&key&&signatures.has(key);
+    if(!edit&&!dup&&key)signatures.add(key);
+    const titles=x.type==='planning'?x.order.map(k=>state.tasks[k]?.title||state.tasks['ai_'+k]?.title||raw.items.find(item=>item.type==='task'&&item.id===k)?.title||k).join(' → '):'';
+    const values=[x.startDate,x.estimatedMinutes&&x.estimatedMinutes+"분",x.checklist,x.progress,x.series7&&"반복",...[...(x.taskIds||[]),x.taskId].filter(Boolean).map(k=>"연결: "+(state.tasks[k]?.title||k)),x.date||('date' in x||x.type==='task'&&!edit?'날짜 미정':''),x.time,x.start,x.end,x.category,x.description,x.notes,x.source,x.tags,titles,...Object.values(x.judgments||{}).map(j=>j?.reason)].filter(Boolean);
+    const changes=edit?Object.keys(x).filter(k=>!['action','id','type','targetId'].includes(k)).map(k=>({title:'제목',body:'본문',date:'마감일',time:'시간',description:'설명',notes:'메모',category:'분류',source:'출처'})[k]+': '+(k==='category'&&x.type==='task'?revCategory(old):old[({date:'dueDate',time:'dueTime'})[k]||k]||'없음')+' → '+(x[k]||'없음')).join('\n'):'';
+    return '<label class="importRow '+(dup?'dup5':edit||similar?'review5':'')+'"><input type="checkbox" data-pick="'+i+'" '+(dup?'disabled':edit||similar?'data-review':'checked data-new')+'><span>'+(x.type==='planning'?'Planning':x.type==='memo'?'Memo':'Calendar')+'</span><div><b>'+esc(old?.title||x.title||x.name||x.text||x.body||x.id)+'</b><div class="revMuted">'+esc(changes||[x.title&&x.body,...values].filter(Boolean).join(' · '))+'</div></div><strong>'+ (dup?'중복 제외':edit?'기존 기록 수정':similar?'유사 기록':'새 '+names[x.type])+'</strong></label>'+(dup?'':editFields6(x,i));
+  });
+  revOpen('가져오기 미리보기',(replacement?'<p class="revLog">'+esc(replacement)+' · 기존 계획 '+(state.dayPlans[replacement]?.plan.length||0)+'개를 선택한 계획으로 교체합니다. 실제 일정과 회고는 유지됩니다.</p>':'')+'<div class="revMuted" id="counts5"></div><div class="revRow"><label><input id="allNew" type="checkbox"> 신규 전체 선택</label><button class="btn small" id="clearPick">전체 해제</button></div><p class="revMuted">수정과 유사 기록은 개별 선택합니다. 연결된 일정도 함께 선택하세요.</p>'+(raw.items.some(x=>x.type==='task'&&!x.date&&x.action!=='update')?'<div class="revRow"><input class="input" style="width:auto" type="date" id="batchDate" aria-label="미정 일정 날짜"><button class="btn" id="setDate6">선택한 날짜 미정 일정에 적용</button></div>':'')+rows.join('')+
+    [...newCats].map((name,i)=>'<label class="revRow">새 일정 분류 · '+esc(name)+'<select class="input" data-cat="'+i+'"><option value="">처리 방법 선택</option><option value="+">새로 만들기</option>'+revOptions()+'</select></label>').join('')+
+    '<div class="revRow importFoot"><button class="btn" id="backPaste">다시 입력</button><button class="btn" id="recheck6" hidden>수정 내용 확인</button><button class="btn primary" id="aiApply"></button></div>',true);
+  $('#counts5').textContent='새 기록 '+$$('[data-new]').length+'건　·　검토 '+$$('[data-review]').length+'건　·　중복 '+$$('.dup5').length+'건';
+  const chosen=()=>$$('[data-pick]:checked').map(c=>raw.items[+c.dataset.pick]);
+  let modified=false;
+  const refresh=()=>{const count=chosen().length;$('#aiApply').disabled=modified||!count;$('#aiApply').textContent=count+'건 가져오기';$('#recheck6').hidden=!modified;};
+  const mark=()=>{modified=true;refresh();};
+  $$('[data-field]').forEach(input=>input.oninput=mark);
+  if($('#setDate6'))$('#setDate6').onclick=()=>{
+    const value=$('#batchDate').value;if(!value)return alert('날짜를 선택하세요.');
+    for(const box of $$('[data-pick]:checked')){
+      const x=raw.items[box.dataset.pick],input=$('[data-row="'+box.dataset.pick+'"][data-field="date"]');
+      if(input&&x.type==='task'&&x.action!=='update'&&!x.date&&!input.value){input.value=value;mark();}
+    }
+    if(modified)$('#recheck6').click();
+  };
+  $('#recheck6').onclick=()=>{
+    try{
+      if(owner!==historyKey()||initial!==JSON.stringify(state))return alert('기록이 변경되었습니다. 다시 확인하세요.');
+      const updated=revClone(raw);
+      for(const input of $$('[data-field]')){
+        const {row,field}=input.dataset;
+        if(input.value!==String(raw.items[row][field]??''))updated.items[row][field]=input.value||(['time','date'].includes(field)?null:'');
+      }
+      aiPreview(updated,new Set(chosen().map(x=>x.id)));
+    }catch(e){alert(e.message);}
+  };
+  if(keep)$$('[data-new]').forEach(c=>c.checked=keep.has(raw.items[c.dataset.pick].id));
+  checkAll('#allNew','[data-new]',refresh);$$('[data-review]').forEach(c=>c.onchange=refresh);
+  $('#clearPick').onclick=()=>{$$('[data-pick]').forEach(c=>c.checked=false);$('#allNew').checked=false;$('#allNew').onchange();};
+  $('#backPaste').onclick=()=>{pasteJSON();if(replacement)$('#jsonText').dataset.day=replacement;$('#jsonText').value=JSON.stringify(raw,null,2);};
+  $('#aiApply').onclick=()=>{
+    if(owner!==historyKey()||initial!==JSON.stringify(state))return alert('기록이 변경되었습니다. 다시 확인하세요.');
+    try{
+      const items=revClone(chosen());
+      for(const sel of $$('[data-cat]')){
+        const name=[...newCats][+sel.dataset.cat],matches=items.filter(x=>x.type==='task'&&x.category===name);
+        if(!matches.length)continue;
+        jsonCheck(sel.value,'새 분류 처리 방법을 선택하세요: '+name);
+        if(sel.value!=='+')matches.forEach(x=>x.category=state.keywords.find(k=>k.id===sel.value).name);
+      }
+      const next=compileItems({...raw,items});
+      if(replacement&&!confirm(replacement+' 계획 전체를 선택한 '+items.length+'개 블록으로 교체할까요?'))return;
+      if(items.some(x=>x.action==='update')&&!confirm('선택한 기존 기록을 수정할까요?'))return;
+      saveBatch(next,items.length+'건 가져오기');
+    }catch(e){alert('가져오기 실패: '+e.message);}
+  };
+}
+const prompts4={
+  '종합 기록':'입력한 내용을 일정, 실행 기록, 정보로 구분해 줘. 날짜가 없는 할 일은 날짜 미정으로 남겨.',
+  '일정 등록':'일정과 반복 조건을 정리하고 확정되지 않은 날짜는 미정으로 남겨.',
+  '업무 우선순위':'첨부한 일정을 참조해 실행 순서와 판단 근거를 작성해 줘. 실제 마감일은 변경하지 마.',
+  '대안 비교':'효과와 비용을 비교하고 대안별 평가와 근거를 planning에 포함해 줘.',
+  '메모 정리':'내용을 주제별 메모로 나누되 원문과 출처를 보존해 줘.',
+  '주간·월간 회고':'첨부한 기록에서 사실과 의견을 구분해 회고 메모로 정리해 줘.'
+};
+$('#promptType').innerHTML=Object.keys(prompts4).map(k=>'<option>'+k+'</option>').join('');
+function promptText(){const k=$('#promptType').value;return state.settings.prompts?.[k]||prompts4[k];}
+$('#edit4').onclick=()=>{
+  const k=$('#promptType').value;
+  revOpen(k+' 요청문','<div class="revForm"><textarea id="promptEdit" style="min-height:200px"></textarea><div class="revMuted">복사할 때 입력 형식과 현재 분류가 자동으로 붙습니다. 대화나 계정 정보는 전송하지 않습니다.</div><div class="revRow"><button id="resetPrompt" class="btn">기본값 복원</button><button class="btn primary" id="savePrompt">저장</button></div></div>');
+  $('#promptEdit').value=promptText();
+  $('#resetPrompt').onclick=()=>{if(confirm('기본 요청문으로 바꿀까요? 저장하면 반영됩니다.'))$('#promptEdit').value=prompts4[k];};
+  $('#savePrompt').onclick=()=>{const text=$('#promptEdit').value.trim();if(!text)return; (state.settings.prompts??={})[k]=text;revClose();revStore();};
+};
+$('#dataIn').onclick=pasteJSON;$('#dataOut').onclick=$('#jsonExport').onclick;$('#copy4').onclick=$('#aiGuide').onclick;
+$('#revTags').onclick=()=>r2ManageOpen('memo');
+$('#noDue').onchange=()=>{$('#rDue').disabled=$('#noDue').checked;if($('#noDue').checked){$('#rType').value='one-time';revRepeatUI();}};
+$('#rType').addEventListener('change',()=>{if($('#rType').value!=='one-time')$('#noDue').checked=$('#rDue').disabled=false;});
+function taskList4(undated){
+  const list=Object.values(state.tasks).filter(t=>!revDone(t)&&(!undated||!t.dueDate)).sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+  revOpen(undated?'날짜 미정':'미완료',(list.length?'<div class="revRow"><input type="date" class="input" id="moveDate7" value="'+toISO(addDays(dateFromIso(revToday()),1))+'"><button class="btn" id="move7">선택 일정 이동</button></div></div>':'')+list.map(t=>'<div class="revRow"><input type="checkbox" aria-label="이동할 일정 선택" data-move7="'+esc(t.id)+'"><button style="flex:1" class="memoItem" data-listid="'+esc(t.id)+'">'+esc(t.title)+' · '+esc(t.dueDate||'날짜 미정')+'</button>').join('')||'해당 일정이 없습니다.');
+  $$('[data-listid]').forEach(b=>b.onclick=()=>revTaskDetail(b.dataset.listid));
+  if($('#move7'))$('#move7').onclick=()=>moveTasks7($$('[data-move7]:checked').map(b=>state.tasks[b.dataset.move7]),$('#moveDate7').value);
+}
+$('#undated').onclick=()=>taskList4(true);$('#unfinished').onclick=()=>taskList4(false);
+function planInfo(id){
+  const t=revTask(id),j=revPlan.judgments[id]||{};
+  revSelected=id;revPlanningRender();
+  revOpen(t.title,'<p class="revMuted">'+esc(t.dueDate||'날짜 미정')+'　·　'+esc(revCategory(t))+'</p>'+
+    '<div class="pair6"><span>업무 우선순위 '+(revSortPlan(revPlan,'priority').indexOf(id)+1)+'위 · '+esc(revJudgment(id,'priority'))+'</span><span>대안 선택 '+(revSortPlan(revPlan,'alternative').indexOf(id)+1)+'위 · '+esc(revJudgment(id,'alternative'))+'</span></div>'+
+    (j.reason?'<div class="why4"><b>가져온 추천 이유</b><p></p></div>':'')+
+    '<div class="revForm"><label class="line5">먼저 할 일<select id="before4" class="input"><option value="">없음</option>'+revPlan.ids.filter(k=>k!==id&&revTask(k)).map(k=>'<option value="'+esc(k)+'">'+esc(revTask(k).title)+'</option>').join('')+'</select></label><div class="line5"><b>실행 순서</b><span>'+(revPlan.order.indexOf(id)+1)+'번째</span></div><div class="revRow"><button class="btn soft5" id="info4">일정 상세 보기</button><button class="btn primary" id="saveBefore" hidden>적용</button></div></div>');
+  $('#before4').onchange=()=>$('#saveBefore').hidden=false;
+  float5('plan5',$$('#pTasks [data-card]').find(b=>b.dataset.card===id));
+  if(j.reason)$('.why4 p').textContent=j.reason;
+  $('#before4').value=j.after||'';
+  $('#info4').onclick=()=>revTaskDetail(id);
+  $('#saveBefore').onclick=()=>{
+    const after=$('#before4').value,visited=new Set([id]);
+    for(let k=after;k;k=revPlan.judgments[k]?.after){if(visited.has(k))return alert('선행 업무가 순환합니다.');visited.add(k);}
+    revPlan.judgments[id]={...j,after};revClose();revPlanChanged();
+  };
+}
+$('#weights').onclick=()=>{
+  const ids=revPlan.ids.filter(revTask);
+  if(!ids.length)return alert('비교할 업무를 먼저 불러오세요.');
+  const model=revClone(revPlan.comparison||{criteria:[{name:'효과',weight:60},{name:'실행 용이성',weight:40}],scores:{}});
+  function paint(){
+    revOpen('가중치 비교','<p>점수는 0~10점입니다. 가중치 합계를 기준으로 환산합니다.</p><div class="revForm">'+model.criteria.map((c,i)=>'<div class="revRow"><input class="input" style="width:45%" aria-label="기준" data-key="'+i+'" value="'+esc(c.name)+'"><input class="input" style="width:25%" aria-label="가중치" type="number" min="0" data-weight="'+i+'" value="'+Number(c.weight)+'"><button class="btn" data-minus="'+i+'">삭제</button></div>').join('')+'<button class="btn" id="plus4">기준 추가</button><div id="scoreList"></div><div id="ranking4"></div><label>결정 이유<textarea id="whyChoice"></textarea></label><button class="btn primary" id="keep4">계획에 적용</button></div>',true);
+    $('#whyChoice').value=model.reason||'';$('#whyChoice').oninput=e=>model.reason=e.target.value;
+    const update=()=>{
+      const sum=model.criteria.reduce((s,c)=>s+c.weight,0);
+      $('#ranking4').textContent=sum?ids.map(k=>[revTask(k).title,model.criteria.reduce((s,c,i)=>s+c.weight*model.scores[k][i],0)/sum]).sort((a,b)=>b[1]-a[1]).map(([t,n],i)=>(i+1)+'. '+t+' '+n.toFixed(1)+'점').join('   /   '):'가중치를 입력하세요.';
+    };
+    const fields=()=>{
+      $('#scoreList').replaceChildren();
+      for(const k of ids){
+        const row=document.createElement('div');row.className='revLog';row.textContent=revTask(k).title;
+        const group=document.createElement('div');group.className='revRow';row.append(group);
+        const scores=model.scores[k]??=[];
+        model.criteria.forEach((c,i)=>{
+          const label=document.createElement('label');label.textContent=c.name;
+          const input=document.createElement('input');input.className='input';input.type='number';input.min=0;input.max=10;input.style.width='85px';input.value=scores[i]??=5;
+          input.oninput=()=>{scores[i]=Math.min(10,Math.max(0,+input.value));update();};label.append(input);group.append(label);
+        });
+        $('#scoreList').append(row);
+      }update();
+    };fields();
+    $$('[data-key]').filter(b=>b.closest('#revDialogBody')).forEach(b=>b.oninput=()=>{model.criteria[b.dataset.key].name=b.value;fields();});
+    $$('[data-weight]').forEach(b=>b.oninput=()=>{model.criteria[b.dataset.weight].weight=Math.max(0,+b.value);update();});
+    $('#plus4').onclick=()=>{model.criteria.push({name:'새 기준',weight:10});paint();};
+    $$('[data-minus]').forEach(b=>b.onclick=()=>{if(model.criteria.length<2)return;model.criteria.splice(+b.dataset.minus,1);Object.values(model.scores).forEach(s=>s.splice(+b.dataset.minus,1));paint();});
+    $('#keep4').onclick=()=>{if(!model.criteria.some(c=>c.weight)||model.criteria.some(c=>!c.name.trim())||$('#revDialogBody input:invalid'))return alert('기준과 점수를 확인하세요.');revPlan.comparison=model;revClose();revPlanChanged();toast('계획 저장으로 보관하세요.');};
+  }paint();
+};
+$('#mStatus').hidden=true;$('#mDate').hidden=true;$('#mDelete').style.display='none';$('#mReset').hidden=true;
+$('#newMemo').onclick=()=>{revMemoReset();$('#mTitle').focus();};
+$('#memoMore').onclick=()=>{
+  const m=state.memos[revMemoId];if(!m)return;
+  const t=state.tasks[m.taskId];
+  revOpen('메모 더보기','<div class="revForm">'+
+    '<button class="btn" id="toCal">일정으로 등록</button><button class="btn" id="toPlan">계획에 추가</button><details><summary>관련 일정 연결</summary><label>관련 일정<select class="input" multiple size="6" id="link4">'+Object.values(state.tasks).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+' · '+esc(t.dueDate||'날짜 미정')+'</option>').join('')+'</select></label><button class="btn" id="saveLink">연결 저장</button></details><button class="btn" id="copyMemo4">내용 복사</button><button class="btn danger" id="delete4">삭제</button></div>');
+  for(const opt of $('#link4').options)opt.selected=memoLinks7(m).includes(opt.value);
+  float5('more5',$('#memoMore'));
+  $('#link4').closest('details').ontoggle=()=>float5('more5',$('#memoMore'));
+  $('#saveLink').onclick=()=>{m.taskIds=[...$('#link4').selectedOptions].map(o=>o.value);m.taskId=m.taskIds[0]||'';revClose();revStore();syncMemo5();};
+  $('#copyMemo4').onclick=async()=>{try{await navigator.clipboard.writeText($('#mBody').value);revClose();toast('복사됨');}catch{revClose();$('#mBody').select();}};
+  $('#delete4').onclick=()=>{revClose();$('#mDelete').click();};
+  const convert=planning=>{
+    if(!t&&!confirm('원본 메모를 유지하고 날짜 미정 일정으로 등록할까요?'))return;
+    const id=t?.id||uid();
+    if(!t){state.tasks[id]={id,title:m.title||m.body.slice(0,48),description:m.body,dueDate:'',keywordId:state.keywords[0].id,resultStatus:'pending',createdAt:new Date().toISOString(),repeatType:'one-time',notes:''};m.taskId=id;}
+    revClose();
+    if(planning){if(!revPlan.ids.includes(id)){revPlan.ids.push(id);revPlan.order.push(id);revPlanChanged();}revTab='Planning';}
+    revStore();if(!planning)revTaskDetail(id);
+  };
+  $('#toCal').onclick=()=>convert(false);$('#toPlan').onclick=()=>convert(true);
+};
+const style5=document.createElement('style');
+style5.textContent=`
+body{--paper:var(--r2-surface);--ink:var(--r2-text);--faint:var(--r2-muted);--rule:var(--r2-line);--wash:var(--r2-input);--tint:var(--r2-selected);--link:#b9ddff;--action:#2769a8}
+body.revLight{--paper:white;--ink:#172e46;--faint:#61768c;--rule:#c7d5e3;--wash:#f6f9fc;--tint:#e6f1fc;--link:#185589;--action:#225c96}
+#revApp main:has(#revCalendarPage[hidden]),#revDialog{font:16px "Malgun Gothic",sans-serif;letter-spacing:-.4px;color:var(--ink)}
+#revApp main:has(#revCalendarPage[hidden]){padding:30px clamp(16px,3vw,42px)}
+#revApp :is(#revMemoPage,#revSettingsPage,#revPlanningPage) .revHeading{margin:0 0 24px;min-height:43px;align-items:center}
+#revApp :is(#revMemoPage,#revSettingsPage,#revPlanningPage) h1{font:700 34px 'Segoe UI';margin:0}
+#revApp :is(#revMemoPage,#revSettingsPage,#revPlanningPage) .revPanel,#revPlanningPage .revToolbar,#revDialog{background:var(--paper);border:1px solid var(--rule);border-radius:16px;box-shadow:0 3px 7px #27466505;color:var(--ink);padding:24px;min-width:0}
+#revApp :is(#revMemoPage,#revSettingsPage,#revPlanningPage) h2,#revDialog h2{font-size:20px;margin:0}
+#revApp :is(#revMemoPage,#revSettingsPage,#revPlanningPage) :is(.btn,.input,textarea),#revDialog :is(.btn,.input,textarea){background:var(--paper);border:1px solid var(--rule);border-radius:9px;padding:10px 16px;font-size:15px;min-height:43px;font-weight:600;color:var(--ink)}
+#revApp :is(#revMemoPage,#revSettingsPage,#revPlanningPage) :is(.input,textarea),#revDialog :is(.input,textarea){background:var(--wash);font-weight:400;min-width:0}
+#revApp :is(#revMemoPage,#revSettingsPage,#revPlanningPage) .btn.primary,#revDialog .btn.primary{background:var(--action);color:white;border-color:var(--action)}
+#revApp #revPlanningPage #pLoad,#revApp #revSettingsPage #copy4,#revDialog .btn.soft5,#revApp .switch5{background:var(--tint);color:var(--link);border-color:var(--rule)}
+#revApp button:hover,#revDialog button:hover{filter:brightness(.95)}
+.line5,.setting5{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.link5,#sort5{border:0;color:var(--link);background:transparent;font-size:15px;font-weight:600;padding:5px 0;cursor:pointer}
+#revSettingsPage .revSettings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px}
+#revSettingsPage .revSide{gap:20px}
+#revSettingsPage #revAccount h2{padding-bottom:6px}
+.setting5{border-top:1px solid var(--rule);padding:25px 0}
+.setting5>div{flex:1;min-width:130px;overflow-wrap:anywhere}
+#revSettingsPage small,#revSaved{font-size:15px;color:var(--faint);display:block;margin-top:7px;font-weight:400}
+#revSettingsPage #revSaved{margin-top:22px}
+#revSettingsPage .revSide .revPanel{padding:28px}
+#revSettingsPage .transfer5{display:flex;align-items:center;text-align:left;gap:18px;width:100%;background:none;color:var(--ink);padding:24px 20px;border-radius:12px;border:1px solid var(--rule);margin-top:14px;cursor:pointer}
+.transfer5 span{flex:1}.transfer5 svg{background:var(--tint);color:var(--link);padding:11px;border-radius:12px}
+#revSettingsPage .transfer5:hover{background:var(--wash)}
+#promptType{flex:1;max-width:68%}
+#toast{color:#f5f9ff}
+#revSettingsPage .revSide .line5+.line5{margin-top:12px}
+#revApp #revSettingsPage #syncReview{margin-bottom:12px}
+#revPlanningPage .revToolbar{padding:16px 20px;margin-bottom:20px;gap:12px;overflow:visible}
+#pName{max-width:235px}#pCategory{max-width:155px}#revPlanningPage .revPlanLayout{align-items:stretch}
+#revPlanningPage .revPlanLayout>.revPanel{min-width:0}
+#revPlanningPage .revCards{max-height:none;gap:0;overflow:visible}
+#revPlanningPage .revPanel>.line5{margin-bottom:22px}
+.switch5{display:flex;align-items:center;border-radius:10px;padding:4px;max-width:100%;flex-wrap:wrap}
+#revApp #revPlanningPage .switch5 .btn{min-height:36px;background:none;border:none;padding:8px 12px;color:var(--faint)}
+#revApp #revPlanningPage .switch5 .btn.primary{background:var(--paper);color:var(--link);box-shadow:0 1px 4px #263c531f}
+.pop5{position:relative}.pop5 summary{cursor:pointer;font-size:15px;color:var(--link);list-style:none;padding:8px}
+.pop5>div{position:absolute;right:0;top:100%;padding:12px;background:var(--paper);border:1px solid var(--rule);z-index:12;box-shadow:0 8px 24px #1233;border-radius:12px;min-width:160px}
+.revToolbar .pop5>div{width:min(310px,80vw)}
+#revApp #revPlanningPage .revCard{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;gap:4px 8px;align-items:center;min-height:69px;padding:13px 5px;display:grid;grid-template-columns:auto minmax(0,1fr)}
+#revApp #revPlanningPage .revCard small{font-size:15px;color:var(--faint);grid-column:2}
+#revApp .revCard .vTitle{padding:0;overflow-wrap:anywhere}
+#revApp #revPlanningPage .revTouchHandle{border:0;grid-row:1/3;padding:1px}
+#revApp #revPlanningPage #pOrder .revCard{display:flex;gap:3px;flex-wrap:nowrap}
+#pOrder .vTitle{display:flex;align-items:center;gap:10px;min-width:0}
+#revApp :is(#pOrder,#pMatrix) .revTouchHandle{display:none}
+#revApp #pOrder .revCard .btn{min-height:34px;font-size:19px;border:0;padding:2px 5px;color:var(--faint);background:none}
+#pOrder .revCard:first-child [data-order-up],#pOrder .revCard:last-child [data-order-down]{visibility:hidden}
+.rank5{min-width:29px;line-height:29px;text-align:center;border-radius:8px;background:var(--tint);color:var(--link)}
+#revApp #pTasks .revCard.chosen{background:var(--tint);border-radius:10px;outline:0}
+#revApp .revCard small i,#pMatrix .vTitle:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--task-dot);margin:0 5px}
+#revPlanningPage .revAxis{font-size:15px;margin:12px 0}
+#revPlanningPage .revMatrix{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#revPlanningPage .revQuadrant{border-radius:12px;border:0;padding:17px;min-height:223px;min-width:0}
+.revLight #pMatrix .revQuadrant:nth-child(1){background:#e7effb}.revLight #pMatrix .revQuadrant:nth-child(2){background:#def2ec}.revLight #pMatrix .revQuadrant:nth-child(3){background:#eef1f5}.revLight #pMatrix .revQuadrant:nth-child(4){background:#fbefde}
+#pMatrix .revQuadrant>button{font-size:17px}#pMatrix .revQuadrant>small{display:block;color:var(--faint);font-size:15px;margin:6px 0 16px}
+#revApp #revPlanningPage #pMatrix .revCard{display:flex;background:var(--paper);padding:12px 8px;margin-bottom:10px;border-radius:8px;min-height:46px;border:0;box-shadow:0 1px 3px #22334414}
+#revApp #revPlanningPage #pMatrix .revCard .vTitle{min-width:0}
+#revMemoPage .revMemoLayout{align-items:stretch;gap:18px}
+#revApp #revMemoPage .revPanel{padding:27px 30px}
+#revMemoPage .revToolbar{padding:0;margin:24px 0 16px;background:none;border:0;display:flex;gap:12px}
+#revMemoPage #mFilterCategory{max-width:160px}
+#sort5{color:var(--faint);font-weight:400;width:auto}#sort5 option{background:var(--paper)}
+#memoMore{margin-left:auto}
+#revApp .revPlanLayout .revMuted,#revDialog .revMuted{font-size:15px}
+#revDialog .why4{color:var(--link)}
+#revDialog .why4 p{color:var(--ink)}
+#revDialog.plan5 #revDialogClose,#revDialog:has(#counts5) #revDialogClose{font-size:0;min-height:32px;padding:4px 10px;border:0}
+#revDialog.plan5 #revDialogClose:after,#revDialog:has(#counts5) #revDialogClose:after{content:'×';font-size:19px;color:var(--faint)}
+#revApp #revPlanningPage .revCard:not([data-place=list]).chosen{outline:none}
+#revApp #revPlanningPage .revCard:focus-visible{outline:2px solid var(--link)}
+#revApp #revPlanningPage #pUnclassify{padding:4px 0;min-height:28px;border:0;font-weight:400;color:var(--link)}
+@media(max-width:385px){#r2Current{display:none}#revApp .revHeading>.revRow{min-width:0;max-width:100%;flex-wrap:wrap}#revApp #revPlanningPage #r2PlanningSwitch .btn{padding-inline:6px}#revApp .revBrand small{display:none}}
+#revMemoPage #mForm{gap:21px;margin-top:20px}
+#mForm label{font-size:15px;font-weight:600;gap:8px}
+#revApp #revMemoPage #mBody{background:var(--paper);font-size:17px;line-height:1.9;padding:19px;resize:vertical;width:100%}
+#revMemoPage .memoMeta5 label{display:flex;align-items:center;order:-1;flex-wrap:wrap}
+#revMemoPage .memoMeta5 .r2InlineManage{max-width:240px}
+#sourceBox summary{list-style:none;cursor:pointer;color:var(--faint);font-size:15px}
+.memoFoot5{border-top:1px solid var(--rule);padding-top:22px}
+#memoResults .memoItem{padding:19px 14px;min-height:90px;line-height:1.5}
+#memoResults .revBadge{color:var(--link);background:var(--tint);font-size:14px;padding:4px 9px;border-radius:6px;margin-right:7px}
+#memoResults .memoItem.active5{background:var(--tint);box-shadow:inset 3px 0 #366ea6;border-radius:10px}
+#memoResults .revMuted{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}
+#revDialog{box-shadow:0 12px 36px #1233}
+#revDialog.plan5,#revDialog.more5{position:fixed;margin:0;inset:auto;width:min(405px,94vw);max-height:90dvh}
+#revDialog:is(.plan5,.more5)::backdrop{background:#0000}
+#revDialog.plan5 .revHeading,#revDialog:has(#counts5) .revHeading{margin:0 0 12px}
+#revDialog.plan5 .why4{background:var(--wash);margin:20px 0;line-height:1.7}
+#revDialog.plan5 .why4 p{margin:6px 0;color:var(--faint)}
+#revDialog.plan5 .revForm{gap:20px}#revDialog.plan5 label{display:flex;flex-direction:row;font-size:16px;font-weight:600}
+#revDialog #before4{max-width:66%;color:var(--link);border:0;text-align:right}
+#info4{flex:1}
+#revDialog.more5{width:214px;padding:7px;border-radius:13px}
+#revDialog.more5 .revHeading{display:none}#revDialog.more5 .revForm{gap:0}
+#revDialog.more5 :is(button,summary){display:block;width:100%;padding:13px 16px;background:none;border:0;text-align:left;font-size:16px;font-weight:400;cursor:pointer;list-style:none}
+#revDialog.more5 :is(button,summary):hover{background:var(--wash)}
+#revDialog.more5 #copyMemo4{border-top:1px solid var(--rule)}
+#revDialog.more5 #delete4{color:#db5159}
+#revDialog:has(#counts5){width:min(875px,95vw);padding:32px}
+#counts5{margin-bottom:14px}#revDialog .importRow{min-height:70px}
+.importRow strong{color:var(--link);background:var(--tint);font-size:14px;padding:5px 9px;border-radius:7px}
+.importRow.review5 strong{background:#fff1d9;color:#975812}.dup5{opacity:.65}
+#revDialog label:has([data-cat]){padding:16px;background:var(--wash);border-radius:10px;margin:10px 0;justify-content:space-between}
+#revDialog [data-cat]{max-width:280px}
+#revDialog .importFoot{justify-content:flex-end;gap:12px;background:var(--paper)}
+@media(pointer:coarse){#revApp :is(#pOrder,#pMatrix) .revTouchHandle{display:block}}
+@media(max-width:1100px){#revPlanningPage .revPlanLayout{display:block}}
+@media(max-width:850px){#revSettingsPage .revSettings,#revMemoPage .revMemoLayout{grid-template-columns:minmax(0,1fr)}#revApp :is(#revMemoPage,#revSettingsPage,#revPlanningPage) .revPanel,#revPlanningPage .revToolbar,#revDialog:has(#counts5){padding:16px}#revPlanningPage .revToolbar{gap:8px}#pName,#pCategory{max-width:100%}#revPlanningPage .revToolbar .input{flex:1 1 135px}#revPlanningPage .revQuadrant{padding:9px}#revPlanningPage .revMatrix{gap:6px}#revPlanningPage .revToolbar .pop5>div{right:auto;left:0;width:min(230px,60vw)}#revMemoPage .revToolbar{flex-wrap:wrap}#revMemoPage #mFilterCategory{max-width:100%}}
+@media(max-width:500px){#revApp main:has(#revCalendarPage[hidden]){padding:18px 12px}#revSettingsPage .transfer5{padding:15px;gap:12px}#revApp #revPlanningPage .switch5 .btn{padding:8px}#revApp :is(#revMemoPage,#revSettingsPage,#revPlanningPage) h1{font-size:28px}#revDialog .importRow{padding:12px 0}#revDialog .importRow strong{font-size:13px}#revDialog .revHeading{flex-wrap:wrap}}
+`;
+document.head.append(style5);
+function sortedMemos5(){
+  const rows=revMemoRows();
+  if($('#sort5').selectedIndex===1)return rows.reverse();
+  if($('#sort5').selectedIndex===2)rows.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  return rows;
+}
+function syncMemo5(){
+  const tasks=memoLinks7(state.memos[revMemoId]).map(id=>state.tasks[id]).filter(Boolean),task=tasks[0],b=$('#related5');
+  b.disabled=!task;b.textContent=task?'관련 일정　'+(tasks.length>1?tasks.length+'개':task.title)+'　›':'';
+  b.onclick=()=>{if(tasks.length===1)return revTaskDetail(task.id);revOpen('관련 일정',tasks.map(t=>'<button class="memoItem" data-rel7="'+esc(t.id)+'">'+esc(t.title)+'</button>').join(''));$$('[data-rel7]').forEach(b=>b.onclick=()=>revTaskDetail(b.dataset.rel7));};
+  $$('#memoResults button').forEach(row=>row.classList.toggle('active5',row.dataset.open===revMemoId));
+}
+$('#sort5').onchange=revMemoRender;
+const dialog5=$('#revDialog');
+function clearFloat5(){
+  dialog5.classList.remove('more5','plan5');
+  dialog5.style.removeProperty('left');dialog5.style.removeProperty('top');
+}
+function float5(kind,anchor){
+  dialog5.classList.add(kind);
+  const rect=anchor?.getBoundingClientRect(),w=dialog5.offsetWidth,h=dialog5.offsetHeight;
+  const near=rect?.width&&rect.bottom>0&&rect.top<innerHeight;
+  const left=near?rect.right-(kind==='more5'?w:8):(innerWidth-w)/2;
+  const top=near?(kind==='more5'?rect.bottom+6:rect.top):(innerHeight-h)/2;
+  dialog5.style.left=Math.max(8,Math.min(innerWidth-w-8,left))+'px';
+  dialog5.style.top=Math.max(8,Math.min(innerHeight-h-8,top))+'px';
+}
+dialog5.addEventListener('close',()=>{
+  if(!dialog5.open)clearFloat5();
+  if($('#revAccountButtons'))$('#accountHome5').append($('#revAccountButtons'));
+});
+dialog5.addEventListener('click',e=>{
+  if(e.target!==dialog5)return;
+  const r=dialog5.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)revClose();
+});
+window.addEventListener('resize',()=>{
+  if(dialog5.matches('.more5'))float5('more5',$('#memoMore'));
+  if(dialog5.matches('.plan5'))float5('plan5',$$('#pTasks [data-card]').find(b=>b.dataset.card===revSelected));
+});
+$('#account5').onclick=()=>{
+  revOpen('계정 및 동기화','');
+  $('#revDialogBody').append($('#revAccountButtons'));
+};
+$('#revAccountButtons').addEventListener('click',e=>{if(e.target.closest('button'))revClose();},true);
+function fitMenus5(){
+  for(const panel of $$('.pop5[open]>div')){
+    panel.style.transform='';
+    const r=panel.getBoundingClientRect();
+    const offset=Math.max(8-r.left,Math.min(0,innerWidth-8-r.right));
+    panel.style.transform='translateX('+offset+'px)';
+  }
+}
+$$('.pop5').forEach(menu=>menu.addEventListener('toggle',fitMenus5));
+window.addEventListener('resize',fitMenus5);
+document.addEventListener('click',e=>{
+  $$('.pop5[open]').forEach(menu=>{if(!menu.contains(e.target)||e.target.closest('button'))menu.open=false;});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.pop5[open]').forEach(menu=>menu.open=false);});
+const rev6Style=document.createElement('style');
+rev6Style.textContent=`
+#revPlanningPage .priority{--tone6:#a8d5ff;--fill6:#213f60}
+#revPlanningPage .alternative{--tone6:#83e1cd;--fill6:#16483f}
+.revLight #revPlanningPage .priority{--tone6:#185d9c;--fill6:#e2f0ff}
+.revLight #revPlanningPage .alternative{--tone6:#116653;--fill6:#dcf4ea}
+#revPlanningPage .waiting6{--tone6:var(--faint);--fill6:var(--wash)}
+#revApp #revPlanningPage #pTasks .placed6{background:var(--fill6);border-radius:10px;box-shadow:inset 3px 0 var(--tone6)}
+#revApp #revPlanningPage #pTasks .chosen{outline:2px solid var(--link);outline-offset:-2px}
+#revApp #revPlanningPage #pTasks{gap:6px}
+#revApp #revPlanningPage #pTasks .revCard{padding:10px 8px;gap:5px}
+.flags6{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.flag6{border-radius:6px;padding:2px 6px;background:var(--paper);font-weight:600;font-size:13px;color:var(--tone6)}
+.flag6.waiting6{background:none;font-weight:400}
+#compare6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:410px;overflow:auto;scroll-padding-top:105px}
+.basis6{background:var(--fill6);color:var(--tone6);border-radius:10px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:1}
+.basis6 span{font-size:13px}
+#revApp #revPlanningPage .basis6 .btn{width:100%;padding:6px;min-height:34px;border-color:transparent;color:var(--tone6)}
+.basis6 button:disabled{opacity:.55;cursor:default}
+.proposal6{font:inherit;text-align:left;cursor:pointer;display:flex;align-items:flex-start;gap:8px;background:var(--wash);color:var(--ink);border:1px solid transparent;border-radius:9px;min-width:0;padding:10px 7px;overflow-wrap:anywhere}
+.proposal6 span{background:var(--fill6);color:var(--tone6);padding:4px;min-width:25px;text-align:center;border-radius:7px;font-weight:bold;font-size:14px}
+.proposal6 small{display:block;color:var(--tone6);margin-top:4px}
+.proposal6.marked6,.proposal6:hover{border-color:var(--tone6)}
+#final6 summary{cursor:pointer;padding:18px 0}#final6 summary b:after{content:' ＋'}#final6[open] summary b:after{content:' −'}
+#revApp #revPlanningPage #pOrder{max-height:330px;overflow:auto}
+#revApp #revPlanningPage #pOrder .revCard{min-height:55px;padding:8px}
+.pair6{display:grid;gap:7px;color:var(--link);margin-bottom:12px}
+#revPlanningPage .revPanel{overflow-wrap:anywhere}
+@media(min-width:1101px){#revApp #revPlanningPage .revPlanLayout>.revPanel{padding:clamp(12px,1.25vw,22px)}#revApp #revPlanningPage #pTasks{max-height:830px;overflow:auto}#revPlanningPage .revPlanLayout{grid-template-columns:minmax(0,min(var(--r2-left),26%)) minmax(0,1fr) minmax(0,var(--r2-right))}}
+@media(max-width:620px){.proposal6{flex-direction:column;gap:4px}.basis6{padding:8px}#compare6{max-height:55vh;scroll-padding-top:135px}}
+.edit6{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;padding:10px 0}
+.edit6 label{display:grid;gap:6px;min-width:0}.edit6 textarea{min-height:90px;max-width:100%}
+details.adjust6{padding:6px 0 12px 36px}details.adjust6 summary{cursor:pointer;color:var(--link);width:fit-content}
+`;
+document.head.append(rev6Style);
+
+
+function expandSeries7(raw){
+  if(!Array.isArray(raw.items)||!raw.items.some(x=>x?.repeat!=null))return raw;
+  const items=[];
+  for(const x of raw.items){
+    if(x.repeat==null){items.push(x);continue;}
+    const {repeat:r,...rest}=x;
+    const type=({daily:'daily',weekly:'weekly-calendar',monthly:'monthly-weekday'})[r.type];
+    const weekday=n=>Number.isInteger(n)&&n>=0&&n<=6;
+    jsonCheck(type&&x.type==='task'&&x.action!=='update'&&!x.startDate&&revDateOK(x.date)&&revDateOK(r.until)&&x.date<=r.until&&dateFromIso(r.until)-dateFromIso(x.date)<=1827*86400000,'반복은 시작일과 종료일(5년 이내)이 필요합니다.');
+    if(r.type==='weekly')jsonCheck(Array.isArray(r.weekdays)&&r.weekdays.length&&r.weekdays.every(weekday),'반복 요일 오류');
+    if(r.type==='monthly')jsonCheck(weekday(r.weekday)&&[1,2,3,4,5].includes(r.ordinal),'매월 순번과 요일 오류');
+    const base=items.length;
+    for(let d=dateFromIso(x.date);toISO(d)<=r.until;d=addDays(d,1)){
+      const date=toISO(d);
+      if(r.type==='weekly'&&!r.weekdays.includes(d.getDay()))continue;
+      if(r.type==='monthly'&&date!==toISO(nthWeekdayOfMonth(d.getFullYear(),d.getMonth(),r.ordinal,r.weekday)))continue;
+      items.push({...rest,id:base===items.length?x.id:x.id+'_'+date,date,series7:{id:x.id,type,start:x.date,end:r.until}});
+      jsonCheck(items.length<=2000,'한 번에 2,000건까지 가능합니다.');
+    }
+    jsonCheck(base!==items.length,'반복할 날짜가 없습니다.');
+  }
+  return {...raw,items};
+}
+function onDay7(t,date){return t.dueDate===date||!!t.startDate&&t.startDate<=date&&date<=t.dueDate;}
+function ranks7(date){
+  const rank=new Map();
+  for(const p of Object.values(state.plans).filter(p=>p.confirmed&&p.start<=date&&date<=p.end).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||'')))
+    p.order.forEach((id,i)=>{if(!rank.has(id))rank.set(id,i+1);});
+  return rank;
+}
+function candidates7(date){
+  const rank=ranks7(date);
+  return Object.values(state.tasks).filter(t=>!revDone(t)&&(onDay7(t,date)||!t.dueDate||t.dueDate<date||rank.has(t.id)))
+    .sort((a,b)=>(rank.get(a.id)||Infinity)-(rank.get(b.id)||Infinity)||(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+}
+function clock7(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function chatDay7(date){
+  const day=state.dayPlans[date]||{startMinute:450,endMinute:1470,plan:[],actual:[]};
+  const tasks=candidates7(date),ranks=ranks7(date);
+  revOpen('ChatGPT로 하루 짜기 · '+date,`<div class="revForm">
+    <label>오늘의 조건<textarea id="wish7" placeholder="오전엔 보고서 먼저, 12시 점심, 저녁 7시 운동. 중간에 30분씩 쉬고 싶어."></textarea></label>
+    <details><summary>보낼 일정 선택 · ${tasks.length}개 후보</summary>
+    ${tasks.map((t,i)=>`<label class="revRow"><input type="checkbox" data-send7="${i}" ${t.progress!=='hold'&&(onDay7(t,date)||ranks.has(t.id))?'checked':''}>${esc(t.title)} · ${esc(t.dueDate||'날짜 미정')}</label>`).join('')}</details>
+    <label class="revRow"><input id="include7" type="checkbox" checked> 기존 계획 포함 (${day.plan.length}개)</label>
+    <details><summary>전송할 내용 미리보기</summary><textarea id="preview7" readonly style="min-height:180px"></textarea></details>
+    <div class="revRow"><button class="btn primary" id="copy7">요청문 복사</button><button class="btn" id="out7">자료 내보내기</button></div>
+    <p class="revMuted">자동 전송하지 않습니다. 복사한 요청문을 ChatGPT에 보내거나 파일을 첨부하고, 답변을 아래에서 확인하세요.</p>
+    <button class="btn" id="in7">하루 계획 가져오기</button></div>`);
+  const update=()=>{
+    const data={date,start:clock7(day.startMinute),end:clock7(day.endMinute),request:$('#wish7').value,
+      tasks:$$('[data-send7]:checked').map(c=>{const t=tasks[c.dataset.send7];return {taskId:t.id,title:t.title,startDate:t.startDate,dueDate:t.dueDate,dueTime:t.dueTime,estimatedMinutes:t.estimatedMinutes,rank:ranks.get(t.id),status:revStatus(t)};}),
+      plan:$('#include7').checked?day.plan.map(b=>({title:b.title,start:clock7(b.startMin),end:clock7(b.endMin)})):[]};
+    const instruction=`${date} 하루 계획 전체를 짜 줘. request와 추가로 말한 조건 우선, 기존 계획은 참고용이야. 마감과 rank(작을수록 먼저), 예상 시간(분)을 고려해. 시작과 종료 범위에서 겹치지 않게 30분 단위 HH:mm, 자정 이후는 24:00~47:30. 기존 일정은 taskId 그대로 사용하고 식사 등 연결 없는 블록은 taskId 생략. 블록별 고유 id는 영어 숫자 _ - 만. 실제 기록은 작성하지 마. 다음 구조의 JSON만 반환해: `+JSON.stringify({format:'CalendarAPP/1',replacePlanDate:date,items:[{type:'plan',id:'p_'+date+'_01',date,start:'09:00',end:'10:00',title:'예시',taskId:'연결할 경우에만'}]});
+    $('#preview7').value=instruction+'\n'+JSON.stringify(data,null,2);
+    return {instruction,data};
+  };
+  $('#wish7').closest('.revForm').oninput=update;update();
+  $('#copy7').onclick=async()=>{update();try{await navigator.clipboard.writeText($('#preview7').value);toast('요청문 복사됨');}catch{$('#preview7').parentElement.open=true;$('#preview7').select();}};
+  $('#out7').onclick=()=>revDownload('day-'+date+'.json',JSON.stringify(update(),null,2));
+  $('#in7').onclick=()=>{pasteJSON();$('#jsonText').dataset.day=date;$('#revDialogTitle').textContent=date+' · 하루 계획 가져오기';};
+}
+function dayTools7(){
+  const date=state.ui.dayPlanDate,rank=ranks7(date);
+  $('#links7').innerHTML=candidates7(date).filter(t=>onDay7(t,date)||rank.has(t.id)).map(t=>`<button class="btn small" draggable="true" data-link7="${esc(t.id)}">${rank.has(t.id)?rank.get(t.id)+'. ':''}${esc(t.title)}</button>`).join('');
+  const add=(id,side='plan',start=dayPlanRange().startMinute)=>{
+    openDayPlanModal(side);
+    $('#dpTask7').value=id;$('#dpStart').value=start;$('#dpTask7').onchange();
+  };
+  for(const b of $$('[data-link7]')){
+    b.onclick=()=>add(b.dataset.link7);
+    b.ondragstart=e=>e.dataTransfer.setData('application/x-daytask',b.dataset.link7);
+  }
+  for(const lane of $$('#dayPlanLane,#dayActualLane')){
+    lane.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-daytask'))e.preventDefault();};
+    lane.ondrop=e=>{
+      const id=e.dataTransfer.getData('application/x-daytask');if(!state.tasks[id])return;
+      e.preventDefault();
+      const range=dayPlanRange();
+      add(id,lane.id==='dayPlanLane'?'plan':'actual',Math.min(range.endMinute-30,range.startMinute+30*Math.max(0,Math.floor((e.clientY-lane.getBoundingClientRect().top)/32))));
+    };
+  }
+}
+$('#dpTask7').onchange=()=>{
+  const t=state.tasks[$('#dpTask7').value];if(!t)return;
+  $('#dpTitle').value=t.title;
+  $('#dpEnd').value=Math.min(dayPlanRange().endMinute,+$('#dpStart').value+30*Math.ceil((t.estimatedMinutes||60)/30));
+  $('#dpEnd').onchange();
+};
+$('#chat7').onclick=()=>chatDay7(revDate);
+$('#dayChat7').onclick=()=>chatDay7(state.ui.dayPlanDate);
+
+
+
+function memoLinks7(m){return [...new Set([m?.taskId,...(m?.taskIds||[])].filter(Boolean))];}
+function detail7(t){
+  const total=Object.values(state.dayPlans).flatMap(d=>d.actual).filter(b=>b.taskId===t.id).reduce((sum,b)=>sum+b.endMin-b.startMin,0);
+  const checks=t.checklist||[];
+  $('#tdLog').closest('.revForm').insertAdjacentHTML('beforebegin',`<div class="revLog">
+    ${t.startDate?esc(t.startDate)+' ~ '+esc(t.dueDate)+' · ':''}예상 ${t.estimatedMinutes?esc(t.estimatedMinutes)+'분':'미정'} · 실제 누적 ${total}분
+    ${revDone(t)?'':`<select class="input" id="progress7" aria-label="진행 상태"><option value="todo">미시작</option><option value="doing">진행 중</option><option value="hold">보류</option></select>`}
+    ${checks.map((c,i)=>`<label style="display:block"><input type="checkbox" data-check7="${i}" ${c.done?'checked':''}> ${esc(c.text)}</label>`).join('')}</div>`);
+  const store=()=>{t.updatedAt=new Date().toISOString();revStore();};
+  if($('#progress7')){
+    $('#progress7').value=t.progress||'todo';
+    $('#progress7').onchange=e=>{t.progress=e.target.value;store();$('#status7').textContent=(t.dueDate||'날짜 없음')+' '+(t.dueTime||'')+' · '+revCategory(t)+' · '+revStatus(t);};
+  }
+  $$('[data-check7]').forEach(c=>c.onchange=()=>{checks[c.dataset.check7].done=c.checked;store();});
+}
+function timeline7(date){
+  const day=state.dayPlans[date],rows=[];
+  const time=at=>at&&Number.isFinite(Date.parse(at))?new Date(at).toTimeString().slice(0,5):'';
+  for(const b of day?.actual||[])rows.push([clock7(b.startMin),'실제 · '+b.title+' ~ '+clock7(b.endMin)]);
+  for(const l of Object.values(state.taskLogs))if(l.date===date)rows.push([time(l.at),(l.title||'기록')+' · '+l.text]);
+  for(const m of Object.values(state.memos))if(revMemoDate(m)===date)rows.push([time(m.createdAt),'메모 · '+(m.title||m.body?.slice(0,50)||'')]);
+  for(const t of Object.values(state.tasks)){
+    const at=t.doneAt||t.resultAt;
+    if(revDone(t)&&time(at)&&toISO(new Date(at))===date&&!Object.values(state.taskLogs).some(l=>l.taskId===t.id&&l.date===date&&l.text.startsWith('완료')))rows.push([time(at),'완료 · '+t.title]);
+  }
+  if(day?.journal)rows.push(['','회고 · '+day.journal]);
+  $('#revDayLogs').innerHTML=rows.sort((a,b)=>(a[0]||'99').localeCompare(b[0]||'99')).map(([tm,s])=>`<div class="revLog"><span class="revMuted">${esc(tm)}</span> ${esc(s)}</div>`).join('');
+}
+// Reserve a consistent row across the week for each multi-day event.
+function monthRows7(items,start,count){
+  const rows=Array.from({length:count},()=>[]);
+  const dates=rows.map((_,i)=>toISO(addDays(start,i)));
+  const sorted=[...items].sort((a,b)=>Number(!!b.startDate)-Number(!!a.startDate));
+  for(let w=0;w<count;w+=7){
+    for(const t of sorted){
+      const days=dates.slice(w,w+7).map((d,i)=>onDay7(t,d)?w+i:-1).filter(i=>i>=0);
+      if(!days.length)continue;
+      let j=0;while(days.some(i=>rows[i][j]))j++;
+      for(const i of days)rows[i][j]=t;
+    }
+  }
+  return rows.map(row=>Array.from(row));
+}
+function moveTasks7(tasks,date){
+  if(!tasks.length||!revDateOK(date))return alert('일정과 이동할 날짜를 선택하세요.');
+  if(!confirm(tasks.length+'개 일정의 마감일을 '+date+'로 옮길까요? 기간 길이는 유지됩니다.'))return;
+  for(const t of tasks){
+    const at=new Date().toISOString(),id=uid();
+    state.taskLogs[id]={id,taskId:t.id,date:revToday(),at,title:t.title,text:(t.dueDate||'미정')+' → '+date};
+    if(t.startDate)t.startDate=toISO(addDays(dateFromIso(date),Math.round((dateFromIso(t.startDate)-dateFromIso(t.dueDate))/86400000)));
+    t.dueDate=date;t.updatedAt=at;
+  }
+  revDate=date;revMonth=date.slice(0,7);revClose();revStore();
+}
+function calendarDrag7(){
+  for(const b of $$('#revCalendarGrid [data-task]'))b.ondragstart=e=>e.dataTransfer.setData('application/x-calendar',b.dataset.task);
+  for(const cell of $$('#revCalendarGrid [data-date]')){
+    cell.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-calendar'))e.preventDefault();};
+    cell.ondrop=e=>{
+      const t=state.tasks[e.dataTransfer.getData('application/x-calendar')];
+      if(t&&t.dueDate!==cell.dataset.date){e.preventDefault();moveTasks7([t],cell.dataset.date);}
+    };
+  }
+}
+rev6Style.textContent+=`
+#revCalendarGrid .revEvent.left7{border-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+#revCalendarGrid .revEvent.right7{border-top-right-radius:0;border-bottom-right-radius:0}
+#revCalendarGrid .revEvent{cursor:grab}
+#links7{flex:1;flex-wrap:nowrap;min-width:0;overflow:auto}
+#links7 button{flex:none}
+#preview7,#wish7,#dpTask7{width:100%;box-sizing:border-box}
+#progress7{width:auto;margin:6px}
+#revDayLogs{max-height:340px;overflow:auto;overflow-wrap:anywhere}
+#link4{max-width:100%}`;
+
 r2Sync();
 
 
